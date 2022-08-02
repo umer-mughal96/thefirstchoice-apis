@@ -13,7 +13,6 @@ const isCreator = (req, res, next) => {
 
 const isAdminOrUser = (req, res, next) => {
   try {
-    console.log("🚀 ~ file: roles.js ~ line 19 ~ isEditor ~ req.user.role", req.user.role)
     if (req.user.role == 'admin' || req.user.role == 'user') {
       next();
     } else {
@@ -32,7 +31,6 @@ const isAdminOrUser = (req, res, next) => {
 
 const isAdmin = (req, res, next) => {
   try {
-    console.log("🚀 ~ file: roles.js ~ line 19 ~ isEditor ~ req.user.role", req.user.role)
     if (req.user.role == 'admin') {
       next();
     } else {

@@ -1,7 +1,7 @@
 const User = require("../models/User");
 
-const getUserById = (id) => {
-  return User.findOne({ _id: id }).select("-password");
+const getUser = (obj) => {
+  return User.findOne(obj);
 };
 
 const getAllConditionalUsers = (condition) => {
@@ -25,7 +25,7 @@ const getPackagesDetail = () => {
 };
 
 module.exports = {
-  getUserById,
+	getUser,
   getAllConditionalUsers,
   getAllUsers,
   updateUser,

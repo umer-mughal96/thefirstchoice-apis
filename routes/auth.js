@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const { check } = require("express-validator");
 const {
-  registerUser, userLogin, userGoogleLogin, userFacebookLogin, status, logout,
+  registerUser, userLogin, userGoogleLogin, userFacebookLogin, status, logout, forgotPassword, verifyToken,
 } = require("../controllers/auth");
 const { authenticated } = require("../middleware/auth");
 router.post("/register" , [
@@ -17,13 +17,16 @@ router.post("/register" , [
 
 
 router.post("/login", userLogin);
+router.post("/forgot-password", forgotPassword);
+router.post("/verify", verifyToken);
+// router.post("/verify", verifyToken);
 
 
-router.post("/google", userGoogleLogin);
-router.post("/facebook", userFacebookLogin);
+// router.post("/google", userGoogleLogin);
+// router.post("/facebook", userFacebookLogin);
 
 
-router.get("/status", authenticated, status);
+// router.get("/status", authenticated, status);
 router.get("/logout", authenticated, logout);
 
 

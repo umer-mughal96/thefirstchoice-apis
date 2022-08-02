@@ -35,6 +35,16 @@ const UserSchema = new Schema(
 			type: String,
 			required: true,
 		},
+		membership : {
+			type : String,
+			enum : ["free", "standard"],
+			default : "free"
+		},
+		rank : {
+			type : Number,
+			enum : [1,2,3,4],
+			default  : 4
+		},
 		role: {
 			type: String,
 			required: true,
@@ -42,6 +52,10 @@ const UserSchema = new Schema(
 			default: "user",
 
 		},
+		activated : {
+			type : Boolean,
+			default  : false,
+		}
 	},
 	{
 		timestamps: true,

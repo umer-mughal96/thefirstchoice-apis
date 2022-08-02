@@ -5,10 +5,15 @@ const { OAuth2Client } = require("google-auth-library");
 const User = require('../models/User')
 const { validationResult } = require("express-validator");
 const { StatusCodes } = require("http-status-codes");
+const random = require("randomstring")
 const client = new OAuth2Client(
   "577210671376-f8jma6jbeh2ise31rgp23jv42hfmbpgg.apps.googleusercontent.com"
 );
-const dayjs = require('dayjs')
+const dayjs = require('dayjs');
+const AccountDetails = require("../models/Account");
+const {getUser} = require("../services/user");
+const sendEmailToUser = require("../utils/email");
+const {updateUser} = require("../services/user");
 //POST        @REGISTER USER
 //API         @  '/register '
 
@@ -21,24 +26,18 @@ const registerUser = async (req, res, next) => {
         .status(StatusCodes.BAD_REQUEST)
         .json({ success: false, errors: errors.array() });
     }
-    let findUser = await User.findOne({ email });
+    let findUser = await getUser({email})
     if (findUser) {
       return res
         .status(400)
         .json({ success: false, msg: "Email already exist" });
     }
     const salt = await bcrypt.genSalt(10);
-    let new_password = await bcrypt.hash(password, salt);
+    let newDcryptPassword = await bcrypt.hash(password, salt);
 
-    let user = await User.create({...req.body , password : new_password });
-
-
-    const userPayload = {
-        id: user.id,
-        role: user.role,
-      
-    };
-
+    let user = await User.create({...req.body , password : newDcryptPassword });
+	await AccountDetails.create({userId : user.id})
+	// await sendEmailToUser(user, forgetCode);  will send activation link
     res.status(201).json({ success: true, msg : "Successfully Registered!" });
   } catch (err) {
     console.log(err);
@@ -52,18 +51,17 @@ const registerUser = async (req, res, next) => {
 const userLogin = async (req, res, next) => {
   try {
     const { email, username , password } = req.body;
-	let user ;
+	let user = undefined;
 	if(email){
-		user = await User.findOne({ email });
+		user = await getUser({email})
 	}else{
-		user = await User.findOne({ username });
+		user = await getUser({username})
 	}
     if (!user) {
       return res
         .status(404)
         .json({ success: false, msg: "Invalid Credentials !" });
     }
-
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res
@@ -79,10 +77,12 @@ const userLogin = async (req, res, next) => {
     };
 
     const token = await generateToken(payload);
-    const loginUser = await User.findOne({ email : user.email }).select("-password");
+    const loginUser = await getUser({email : user.email}).select("-password")
+
 
     res.cookie('token', token, { maxAge: 1000 * 60 * 15 , httpOnly: true }).status(200).json({ success: true, loginUser });
   } catch (err) {
+    console.log("🚀 ~ file: auth.js ~ line 85 ~ userLogin ~ err", err)
     res.status(500).json({ success: false, error: err.message });
   }
 };
@@ -95,25 +95,34 @@ const forgotPassword = async (req, res, next) => {
     const { username , email } = req.body;
     let user ;
 	if(email){
-		user = await User.findOne({ email });
+		user = await getUser({email})
 	}else{
-		user = await User.findOne({ username });
+		user = await getUser({username})
 	}
     if (!user) {
-      return res.status(404).json({ success: false, msg: "Invalid Email !" });
+		return res.status(404).json({ success: false, msg: "Invalid username or email!" });
     }
 
-    let forgetCode = randomstring.generate({
+    let forgetCode = random.generate({
       length: 6,
       charset: "numeric",
     });
+	const tokenExist = await Token.findOne({userId : user.id })
+
     let userToken = new Token({
       userId: user.id,
       token: forgetCode,
     });
-    await sendEmailToUser(user, forgetCode);
-    await userToken.save();
-    res.status(200).json({ success: true, msg: "Send link to your email" });
+	if(!tokenExist){
+
+		await sendEmailToUser(user, forgetCode);
+		await userToken.save();
+		setTimeout(async() => {
+			 Token.findOneAndDelete({userId : user.id})
+		}, 600000)
+		return res.status(200).json({ success: true, msg: "Send link to your email" });
+	}
+	res.status(200).json({ success: true, msg: "Already sent Try again in 10 minutes" });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -137,10 +146,9 @@ const verifyToken = async (req, res, next) => {
         .status(404)
         .json({ success: false, msg: "Invalid Verify Code!" });
     }
-    const user = await User.findOne({ _id: tokenUser.userId }).select(
+    const user = await getUser({ _id: tokenUser.userId }).select(
       "-password"
     );
-    console.log("🚀 ~ file: auth.js ~ line 166 ~ verifyToken ~ user", user);
 
     if (!user) {
       return res.status(404).json({ success: false, msg: "Invalid User!" });
@@ -149,18 +157,18 @@ const verifyToken = async (req, res, next) => {
     if (!password) {
       return res
         .status(404)
-        .json({ success: false, msg: "Provide Password Filed!" });
+        .json({ success: false, msg: "Password required" });
     }
 
     const salt = await bcrypt.genSalt(10);
     let newHashedPassword = await bcrypt.hash(password, salt);
     let updateUserWithNewPassword = { password: newHashedPassword };
-    let updateUser = await authServices.updateUser(
+    await updateUser(
       user.id,
       updateUserWithNewPassword
     );
-    // await user.save();
-    res.status(200).json({ success: true, updateUser, msg: "You Verified !" });
+    await Token.findOneAndDelete({token})
+    res.status(200).json({ success: true, updateUser, msg: "Password successfully updated!" });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
