@@ -8,7 +8,7 @@ const UserSchema = new Schema(
 			unique: true,
 			required: true,
 		},
-		full_name: {
+		fullName: {
 			type: String,
 			required: true,
 		},
@@ -16,18 +16,18 @@ const UserSchema = new Schema(
 			type: String,
 			required: true,
 		},
-		phone_number: {
+		phoneNumber: {
 			type: String,
 			required: true,
 		},
-		date_of_birth: {
+		dateOfBirth: {
 			type: String,
 		},
 		country: {
 			type: String,
 			required: true,
 		},
-		referral_username: {
+		referralUsername: {
 			type: String,
 			required: true,
 		},
@@ -50,6 +50,9 @@ const UserSchema = new Schema(
 		activated : {
 			type : Boolean,
 			default  : false,
+		},
+		profileImage : {
+			type : String,
 		}
 	},
 	{

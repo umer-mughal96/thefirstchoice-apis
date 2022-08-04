@@ -33,7 +33,9 @@ connectDB();
 
 
 
+app.use(express.static('public'));
 
+app.use('/images', express.static(__dirname + '/images'));
 
 app.use('/api/v1/auth', authRoute)
 app.use('/api/v1/user', userRoute)

@@ -8,7 +8,7 @@ const {isAdmin} = require('../middleware/roles')
 
 
 
-router.post("/", authenticated, isAdmin , addMembership);
+router.post("/", authenticated , addMembership);
 router.get("/all", authenticated, isAdmin,getAllMemberships);
 
 

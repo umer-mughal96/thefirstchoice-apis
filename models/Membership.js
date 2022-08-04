@@ -4,6 +4,11 @@ let AutoIncrement = require('mongoose-sequence')(mongoose);
 
 const MembershipSchema = new Schema(
 	{
+		userId: {
+			type: mongoose.Schema.Types.ObjectId,
+			required: true,
+			ref: "User",
+		},
 		membership_id: {
 			type: Number,
 		},
@@ -11,7 +16,7 @@ const MembershipSchema = new Schema(
 			type : Number,
 			required : true
 		},
-		total_amount : {
+		amount_to_pay : {
 			type : Number,
 			required : true
 		},
@@ -24,5 +29,4 @@ const MembershipSchema = new Schema(
 		timestamps: true,
 	}
 );
-MembershipSchema.plugin(AutoIncrement, {inc_field: 'membership_id'});
 module.exports = mongoose.model("membership", MembershipSchema);

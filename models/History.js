@@ -17,6 +17,11 @@ const HistorySchema = new Schema(
 			type: Number,
 			required: true
 		},
+		fromId : {
+			type: mongoose.Schema.Types.ObjectId,
+			required: true,
+			ref: "User",
+		}
 
 	},
 	{
