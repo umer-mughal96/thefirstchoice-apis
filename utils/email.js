@@ -27,7 +27,7 @@ const sendEmailToUser = (user, value, type) => {
 		}));
 		var mailOptions = {
 			from: 'thefirstchoice@gmail.com',
-			to: 'itsmeumer96@gmail.com',
+			to: user.email,
 			subject: 'Your verification code for www.thefirstchoice.org',
 			html: chooseTemplate(type, value),
 		};

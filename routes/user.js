@@ -1,5 +1,5 @@
 const express = require("express");
-const {updateuserDetails, getAllUsers,uploadProfileImage} = require("../controllers/user");
+const {updateuserDetails, getAllUsers,uploadProfileImage,getUserAccountDetails} = require("../controllers/user");
 const router = express.Router();
 const {authenticated} = require("../middleware/auth");
 const {isAdmin} = require("../middleware/roles");
@@ -9,6 +9,7 @@ router.patch("/account-details", authenticated, updateuserDetails);
 
 router.get("/all", authenticated, isAdmin, getAllUsers);
 router.post("/profile-image", authenticated , uploadImage.single('profile'), uploadProfileImage);
+router.get("/account", authenticated , getUserAccountDetails);
 
 
 // router.post("/google", userGoogleLogin);

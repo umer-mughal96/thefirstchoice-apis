@@ -1,6 +1,7 @@
 const {updateUser, getUser} = require("../services/user");
 const bcrypt = require("bcrypt");
-const userServices = require('../services/user')
+const userServices = require('../services/user');
+const Account = require("../models/Account");
 
 const updateuserDetails = async (req, res, next) => {
 	try {
@@ -49,8 +50,20 @@ const uploadProfileImage = async (req, res, next) => {
 	}
 };
 
+const getUserAccountDetails = async (req, res, next) => {
+	try {
+		const {id} = req.user;
+		const account =await  Account.findOne({userId : id})
+		res.status(200).json({success: true , account });
+	} catch (err) {
+		console.log(err)
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
 module.exports = {
 	updateuserDetails,
 	getAllUsers,
-	uploadProfileImage
+	uploadProfileImage,
+	getUserAccountDetails
 };

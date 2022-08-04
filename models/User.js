@@ -15,13 +15,11 @@ const UserSchema = new Schema(
 		username: {
 			type: String,
 			required: true,
+			unique : true
 		},
 		phoneNumber: {
 			type: String,
 			required: true,
-		},
-		dateOfBirth: {
-			type: String,
 		},
 		country: {
 			type: String,

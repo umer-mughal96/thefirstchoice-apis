@@ -21,7 +21,7 @@ const jwt = require("jsonwebtoken");
 
 const registerUser = async (req, res, next) => {
   try {
-    const { email, password , referral  } = req.body;
+    const { email, password , referral , username } = req.body;
 	const errors = validationResult(req);
 
 
@@ -33,12 +33,18 @@ const registerUser = async (req, res, next) => {
 	if(referral){
 		const referralAccount = await getUser({referral_username : referral})
 	}
-		let findUser = await getUser({email})
-		if (findUser) {
+		let userByEmail = await getUser({email})
+		let userByUsername = await getUser({username})
+		if (userByEmail) {
 		  return res
 			.status(400)
 			.json({ success: false, msg: "Email already exist" });
 		}
+		if (userByUsername) {
+			return res
+			  .status(400)
+			  .json({ success: false, msg: "Username already exist" });
+		  }
 		const salt = await bcrypt.genSalt(10);
 		let newDcryptPassword = await bcrypt.hash(password, salt);
 	
@@ -77,8 +83,12 @@ const userLogin = async (req, res, next) => {
     if (!user) {
       return res
         .status(404)
-        .json({ success: false, msg: "Invalid Credentials !" });
-    }
+        .json({ success: false, msg: "Invalid Credentials!" });
+    }else if(!user.activated){
+		return res
+        .status(400)
+        .json({ success: false, msg: "Pleasee activate your account!" });
+	}
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res
@@ -97,7 +107,7 @@ const userLogin = async (req, res, next) => {
     const loginUser = await getUser({email : user.email}).select("-password")
 
 
-    res.cookie('token', token, { maxAge: 1000 * 60 * 15 , httpOnly: true }).status(200).json({ success: true, loginUser });
+    return res.cookie('token', token, { maxAge: 1000 * 60 * 15 , httpOnly: true , secure : true }).status(200).json({ success: true, loginUser });
   } catch (err) {
     console.log("🚀 ~ file: auth.js ~ line 85 ~ userLogin ~ err", err)
     res.status(500).json({ success: false, error: err.message });

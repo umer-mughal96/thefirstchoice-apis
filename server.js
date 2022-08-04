@@ -16,7 +16,8 @@ const membershipRoute = require('./routes/membership')
 
 
 
-const socketActions = require('./utils/users')
+const socketActions = require('./utils/users');
+const {checkMembershipStatus} = require("./crons");
 
 const app = express();
 app.use(morgan("dev"));
@@ -43,7 +44,7 @@ app.use('/api/v1/fund', fundRoute)
 app.use('/api/v1/membership', membershipRoute)
 
 
-
+checkMembershipStatus();
 // var task = cron.schedule('* * * * * *', () =>  {
 //     console.log('will execute every minute until stopped');
 // 	setTimeout(() => {
