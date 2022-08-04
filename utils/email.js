@@ -1,7 +1,21 @@
+const {template} = require('lodash');
 var nodemailer = require('nodemailer');
 var smtpTransport = require('nodemailer-smtp-transport');
+const path = require('path');
+const {ForgotEmailTemplate, verifyAccTemplate} = require('../template/email');
 
-const sendEmailToUser = (user, forgetCode) => {
+const chooseTemplate = (templateType, value) => {
+
+	if (templateType == 'forgot') {
+		return ForgotEmailTemplate(value)
+	}
+	if (templateType == 'verification') {
+		return verifyAccTemplate(value)
+	}
+}
+
+
+const sendEmailToUser = (user, value, type) => {
 	try {
 		var transporter = nodemailer.createTransport(smtpTransport({
 			service: 'gmail',
@@ -15,7 +29,7 @@ const sendEmailToUser = (user, forgetCode) => {
 			from: 'thefirstchoice@gmail.com',
 			to: 'itsmeumer96@gmail.com',
 			subject: 'Your verification code for www.thefirstchoice.org',
-			text: `Hi ${user.username} Welcome! Verification code is ${forgetCode}`
+			html: chooseTemplate(type, value),
 		};
 
 		transporter.sendMail(mailOptions, function (error, info) {

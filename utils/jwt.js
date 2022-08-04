@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const generateToken = async (payload, req, res) => {
   try {
     const token = await jwt.sign(payload, process.env.JWT_SECRET, {
-      expiresIn: 360000,
+      expiresIn: '1h',
     });
     return token;
   } catch (err) {

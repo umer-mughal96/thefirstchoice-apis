@@ -40,11 +40,6 @@ const UserSchema = new Schema(
 			enum : ["free", "standard"],
 			default : "free"
 		},
-		rank : {
-			type : Number,
-			enum : [1,2,3,4],
-			default  : 4
-		},
 		role: {
 			type: String,
 			required: true,

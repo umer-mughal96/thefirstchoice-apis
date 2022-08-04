@@ -14,31 +14,48 @@ const AccountDetails = require("../models/Account");
 const {getUser} = require("../services/user");
 const sendEmailToUser = require("../utils/email");
 const {updateUser} = require("../services/user");
+const cron = require('node-cron')
+const jwt = require("jsonwebtoken");
 //POST        @REGISTER USER
 //API         @  '/register '
 
 const registerUser = async (req, res, next) => {
   try {
-    const { email, password ,  } = req.body;
+    const { email, password , referral  } = req.body;
 	const errors = validationResult(req);
+
+
     if (!errors.isEmpty()) {
       return res
         .status(StatusCodes.BAD_REQUEST)
         .json({ success: false, errors: errors.array() });
     }
-    let findUser = await getUser({email})
-    if (findUser) {
-      return res
-        .status(400)
-        .json({ success: false, msg: "Email already exist" });
-    }
-    const salt = await bcrypt.genSalt(10);
-    let newDcryptPassword = await bcrypt.hash(password, salt);
+	if(referral){
+		const referralAccount = await getUser({referral_username : referral})
+	}
+		let findUser = await getUser({email})
+		if (findUser) {
+		  return res
+			.status(400)
+			.json({ success: false, msg: "Email already exist" });
+		}
+		const salt = await bcrypt.genSalt(10);
+		let newDcryptPassword = await bcrypt.hash(password, salt);
+	
+		let user = await User.create({...req.body , password : newDcryptPassword });
+		await AccountDetails.create({userId : user.id})
+		const payload = {
+			user : {
+				id :  user.id,
+			}
+		
 
-    let user = await User.create({...req.body , password : newDcryptPassword });
-	await AccountDetails.create({userId : user.id})
-	// await sendEmailToUser(user, forgetCode);  will send activation link
-    res.status(201).json({ success: true, msg : "Successfully Registered!" });
+		}
+		const token = await generateToken(payload)
+		await sendEmailToUser(user, `http://localhost:3000/activate?token=${token}` , 'verification');
+		res.status(201).json({ success: true, msg : "Successfully Registered!" });
+	
+    
   } catch (err) {
     console.log(err);
     res.status(500).json({ success: false, error: err.message });
@@ -115,11 +132,12 @@ const forgotPassword = async (req, res, next) => {
     });
 	if(!tokenExist){
 
-		await sendEmailToUser(user, forgetCode);
+		await sendEmailToUser(user, forgetCode , 'forgot');
 		await userToken.save();
 		setTimeout(async() => {
-			 Token.findOneAndDelete({userId : user.id})
-		}, 600000)
+			 await Token.findOneAndDelete({userId : user.id})
+			 console.log("TOKEN DELETED !!!")
+		}, 100000)
 		return res.status(200).json({ success: true, msg: "Send link to your email" });
 	}
 	res.status(200).json({ success: true, msg: "Already sent Try again in 10 minutes" });
@@ -183,10 +201,6 @@ const userGoogleLogin = async (req, res, next) => {
         "577210671376-f8jma6jbeh2ise31rgp23jv42hfmbpgg.apps.googleusercontent.com",
     });
     const { email_verified, name, email } = response.payload;
-    console.log(
-      "🚀 ~ file: auth.js ~ line 216 ~ userGoogleLogin ~ email_verified",
-      email_verified
-    );
     if (email_verified) {
       let user = await User.findOne({ email }).select("-password");
       if (user) {
@@ -281,7 +295,21 @@ const userFacebookLogin = async (req, res, next) => {
 };
 
 
-
+const activateAccount = async(req, res, next) => {
+	try {
+		const {token} = req.query;
+		const decoded = await jwt.decode(token, process.env.JWT_SECRET);
+		const {user} = decoded;
+		let obj = {
+			activated : true
+		}
+		await updateUser(user.id,obj)
+		res.status(200).json({ success: true, msg: "Verified" });
+		
+	  } catch (err) {
+		res.status(500).json({ success: false, error: err.message });
+	  }
+}
 
 
 
@@ -311,5 +339,6 @@ module.exports = {
   userGoogleLogin,
   userFacebookLogin,
   status,
-  logout
+  logout,
+  activateAccount
 };

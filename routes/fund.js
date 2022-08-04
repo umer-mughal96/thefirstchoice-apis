@@ -1,5 +1,5 @@
 const express = require("express");
-const {addFunds, getUserFunds, getUsersFunds} = require("../controllers/fund");
+const {addFunds, getUserFunds, getAllUsersFunds} = require("../controllers/fund");
 const {updateuserDetails} = require("../controllers/user");
 const router = express.Router();
 const { authenticated } = require("../middleware/auth");
@@ -13,9 +13,9 @@ router.post("/add", authenticated, addFunds);
 router.get("/", authenticated, getUserFunds);
 
 
-router.get("/all-funds", authenticated ,  isAdmin, getUsersFunds);
+router.get("/all-funds", authenticated ,  isAdmin, getAllUsersFunds);
 
-router.get("/approve-fund", authenticated ,  isAdmin, getUsersFunds);
+router.get("/approve-fund", authenticated ,  isAdmin, getAllUsersFunds);
 
 
 

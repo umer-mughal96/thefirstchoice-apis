@@ -6,7 +6,7 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 const cookie = require('cookie-parser')
 const helmet  = require("helmet")
-
+const cron = require('node-cron')
 
 
 const authRoute = require('./routes/auth')
@@ -42,6 +42,12 @@ app.use('/api/v1/membership', membershipRoute)
 
 
 
+// var task = cron.schedule('* * * * * *', () =>  {
+//     console.log('will execute every minute until stopped');
+// 	setTimeout(() => {
+// 		task.stop()
+// 	},5000)
+// });
 
 
 
@@ -86,7 +92,6 @@ io.on("connection", (socket) => {
   
 	socket.on("disconnect", async function () {
 	  let index = socketActions.findIndex(socket.id)
-	  console.log(connectedUsers[index].id)
 	  socketActions.removeUser(index)
 	});
   });

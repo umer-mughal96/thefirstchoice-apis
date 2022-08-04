@@ -33,10 +33,7 @@ const FundSchema = new Schema(
 			enum : ['pending' , 'approved' , 'cancelled'],
 			default : 'pending'
 		},
-		activated : {
-			type : Boolean,
-			default : false
-		}  
+		
 	},
 	{
 		timestamps: true,
