@@ -24,7 +24,7 @@ app.use(morgan("dev"));
 app.use(helmet())
 app.use(cookie())
 app.use(cors({
-  origin: 'http://localhost:3000',
+  origin: ['http://localhost:3000','https://thefirstchoice.org'],
   credentials: true
 }));
 app.use(express.json({ extended: false }));
