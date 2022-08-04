@@ -107,7 +107,7 @@ const userLogin = async (req, res, next) => {
     const loginUser = await getUser({email : user.email}).select("-password")
 
 
-    return res.cookie('token', token, { maxAge: 1000 * 60 * 15 , httpOnly: true , secure : true }).status(200).json({ success: true, loginUser });
+    return res.cookie('token', token, { maxAge: 1000 * 60 * 15 , httpOnly: true }).status(200).json({ success: true, loginUser });
   } catch (err) {
     console.log("🚀 ~ file: auth.js ~ line 85 ~ userLogin ~ err", err)
     res.status(500).json({ success: false, error: err.message });
