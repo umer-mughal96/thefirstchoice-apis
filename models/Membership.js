@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
-let AutoIncrement = require('mongoose-sequence')(mongoose);
 
 const MembershipSchema = new Schema(
 	{
@@ -9,20 +8,32 @@ const MembershipSchema = new Schema(
 			required: true,
 			ref: "User",
 		},
-		membership_id: {
+		membershipId: {
 			type: Number,
 		},
-		daily_income : {
-			type : Number,
-			required : true
+		dailyIncome: {
+			type: Number,
+			required: true
 		},
-		amount_to_pay : {
-			type : Number,
-			required : true
+		isActive: {
+			type: Boolean,
+			required: true
 		},
-		validity : {
-			type : String,
-			required : true
+		packageAmount: {
+			type: Number,
+			required: true
+		},
+		isPaid: {
+			type: Boolean,
+			required: true,
+		},
+		expiry: {
+			type: Date,
+			required: true
+		},
+		unlockLevels: {
+			type: Number,
+			required: true
 		}
 	},
 	{

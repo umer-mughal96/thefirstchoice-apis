@@ -1,27 +1,27 @@
 const memberships = [
 	{
-		id : 1,
+		membershipId : 1,
 		title : 'Basic New',
 		dailyIncome : 0.3,
-		amount : 30,
+		packageAmount : 30,
 		currency : '$',
-		validity : '205 days'
+		unlockLevels : 1
 	},
 	{
-		id : 2,
+		membershipId : 2,
 		title : 'Silver New',
 		dailyIncome : 0.7,
-		amount : 70,
+		packageAmount : 70,
 		currency : '$',
-		validity : '205 days'
+		unlockLevels : 2
 	},
 	{
-		id : 3,
+		membershipId : 3,
 		title : 'Platinum New',
 		dailyIncome : 1,
-		amount : 100,
+		packageAmount : 100,
 		currency : '$',
-		validity : '205 days'
+		unlockLevels : 3
 	},
 ]
 

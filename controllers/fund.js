@@ -47,7 +47,11 @@ const getAllUsersFunds = async (req, res, next) => {
 const updateStatusOfFund = async (req, res, next) => {
 	try {
 		const {id, status} = req.body;
+		const fund = await Fund.findOne({_id: id});
 		await Fund.findOneAndUpdate({_id: id}, {$set: {status}}, {new: true});
+		const account = await Account.findOne({userId : fund.userId})
+		account.totalDeposit += fund.amount;
+		await account.save();
 		res.status(200).json({success: true, msg: "Status updated!"});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);

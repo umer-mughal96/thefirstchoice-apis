@@ -1,24 +1,14 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
-const FundSchema = new Schema(
+const ReferralSchema = new Schema(
 	{
-		parent_refferal: {
+		directReferralId: {
 			type: mongoose.Schema.Types.ObjectId,
 			required: true,
 			ref: "User",
 		},
-		child_referral: {
-			type: mongoose.Schema.Types.ObjectId,
-			required: true,
-			ref: "User",
-		},
-		referral_count_of_parent: {
-			type: Number,
-			required: true,
-			default: 0, 
-			max: 10,
-		},
+		
 
 
 	},
@@ -27,4 +17,4 @@ const FundSchema = new Schema(
 	}
 );
 
-module.exports = mongoose.model("fund", FundSchema);
+module.exports = mongoose.model("referral", ReferralSchema);

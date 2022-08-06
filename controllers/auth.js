@@ -21,7 +21,7 @@ const jwt = require("jsonwebtoken");
 
 const registerUser = async (req, res, next) => {
   try {
-    const { email, password , referral , username } = req.body;
+    const { email, password , referralUsername , username } = req.body;
 	const errors = validationResult(req);
 
 
@@ -30,9 +30,7 @@ const registerUser = async (req, res, next) => {
         .status(StatusCodes.BAD_REQUEST)
         .json({ success: false, errors: errors.array() });
     }
-	if(referral){
-		const referralAccount = await getUser({referral_username : referral})
-	}
+
 		let userByEmail = await getUser({email})
 		let userByUsername = await getUser({username})
 		if (userByEmail) {
@@ -47,8 +45,17 @@ const registerUser = async (req, res, next) => {
 		  }
 		const salt = await bcrypt.genSalt(10);
 		let newDcryptPassword = await bcrypt.hash(password, salt);
-	
-		let user = await User.create({...req.body , password : newDcryptPassword });
+		let referralAccount = null;
+		let user = null;
+		if(referralUsername){
+			referralAccount = await getUser({username : referralUsername})
+			if(referralAccount){
+
+				user = await User.create({...req.body , password : newDcryptPassword , referralId  : referralAccount?._id ? referralAccount?._id   : null , referralUsername : referralUsername ? referralUsername : null  });
+			}
+		}else{
+			user = await User.create({...req.body , password : newDcryptPassword , referralId   : null , referralUsername :  null});
+		}
 		await AccountDetails.create({userId : user.id})
 		const payload = {
 			user : {

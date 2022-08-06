@@ -8,43 +8,43 @@ const AccountDetailsSchema = new Schema(
 			required: true,
 			ref: "User",
 		},
-		total_balance: {
+		totalBalance: {
 			type: Number,
 			default: 0
 		},
-		total_earning: {
+		totalEarning: {
 			type: Number,
 			default: 0
 		},
-		my_earning: {
+		myEarning: {
 			type: Number,
 			default: 0
 		},
-		referral_earning: {
+		referralEarning: {
 			type: Number,
 			default: 0
 		},
-		withdraw_bnous: {
+		withdrawBnous: {
 			type: Number,
 			default: 0
 		},
-		available_deposit: {
+		availableDeposit: {
 			type: Number,
 			default: 0
 		},
-		total_deposit: {
+		totalDeposit: {
 			type: Number,
 			default: 0
 		},
-		total_withdraw: {
+		totalWithdraw: {
 			type: Number,
 			default: 0
 		},
-		pending_withdraw: {
+		pendingWithdraw: {
 			type: Number,
 			default: 0
 		},
-		direct_referral: {
+		directReferral: {
 			type: Number,
 			default: 0
 		}

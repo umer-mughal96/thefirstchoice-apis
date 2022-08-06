@@ -13,6 +13,7 @@ const authRoute = require('./routes/auth')
 const userRoute = require('./routes/user')
 const fundRoute = require('./routes/fund');
 const membershipRoute = require('./routes/membership')
+const accountRoute = require('./routes/account')
 
 
 
@@ -42,6 +43,8 @@ app.use('/api/v1/auth', authRoute)
 app.use('/api/v1/user', userRoute)
 app.use('/api/v1/fund', fundRoute)
 app.use('/api/v1/membership', membershipRoute)
+app.use('/api/v1/account', accountRoute)
+
 
 
 checkMembershipStatus();

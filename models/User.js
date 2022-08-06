@@ -27,20 +27,20 @@ const UserSchema = new Schema(
 		},
 		referralUsername: {
 			type: String,
-			required: true,
+		},
+		referralId: {
+			type: mongoose.Schema.Types.ObjectId,
+			ref: "User",
 		},
 		password: {
 			type: String,
 			required: true,
 		},
-		membership : {
-			type : String,
-			enum : ["free", "standard"],
-			default : "free"
+		membershipId : {
+			type : Number
 		},
 		role: {
 			type: String,
-			required: true,
 			enum: ["admin", "user"],
 			default: "user",
 

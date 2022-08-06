@@ -9,18 +9,17 @@ const FundSchema = new Schema(
 			ref: "User",
 		},
 		token : {
-
 			type : String,
-			required : true
+			enum : ['trc20'],
+			required : true,
+			default : 'trc20'
 		},
 		amount : {
-
 			type : Number,
 			required : true
 		},
 		
-		transaction_id : {
-
+		transactionId : {
 			type : String,
 			required : true
 		},
