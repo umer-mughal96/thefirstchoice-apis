@@ -8,20 +8,25 @@ const HistorySchema = new Schema(
 			required: true,
 			ref: "User",
 		},
-		receipt_type : {
+		receiptType : {
 			type: String,
-			enum: ['comission','referral','fund'],
+			enum: ['direct','indirect','roi'],
 			required : true
 		},
 		amount: {
 			type: Number,
 			required: true
 		},
-		fromId : {
+		from : {
 			type: mongoose.Schema.Types.ObjectId,
 			required: true,
 			ref: "User",
-		}
+		},
+		to : {
+			type: mongoose.Schema.Types.ObjectId,
+			required: true,
+			ref: "User",
+		},
 
 	},
 	{

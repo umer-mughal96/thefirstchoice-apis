@@ -48,7 +48,10 @@ const registerUser = async (req, res, next) => {
 		let referralAccount = null;
 		let user = null;
 		if(referralUsername){
-			referralAccount = await getUser({username : referralUsername})
+			referralAccount = await getUser({username : referralUsername});
+			if(!referralAccount){
+				return res.status(400).json({success : false , msg : "Invalid Referral Username"})
+			}
 			if(referralAccount){
 
 				user = await User.create({...req.body , password : newDcryptPassword , referralId  : referralAccount?._id ? referralAccount?._id   : null , referralUsername : referralUsername ? referralUsername : null  });

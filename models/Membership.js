@@ -17,7 +17,7 @@ const MembershipSchema = new Schema(
 		},
 		isActive: {
 			type: Boolean,
-			required: true
+			default: false
 		},
 		packageAmount: {
 			type: Number,
@@ -27,9 +27,9 @@ const MembershipSchema = new Schema(
 			type: Boolean,
 			required: true,
 		},
-		expiry: {
-			type: Date,
-			required: true
+		expired: {
+			type: Boolean,
+			default : null
 		},
 		unlockLevels: {
 			type: Number,

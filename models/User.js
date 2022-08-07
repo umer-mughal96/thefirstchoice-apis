@@ -31,13 +31,19 @@ const UserSchema = new Schema(
 		referralId: {
 			type: mongoose.Schema.Types.ObjectId,
 			ref: "User",
+			required : true
 		},
 		password: {
 			type: String,
 			required: true,
 		},
 		membershipId : {
-			type : Number
+			type : Number,
+			default : 0
+		},
+		isMembershipActive : {
+			type : Boolean,
+			default  : false,
 		},
 		role: {
 			type: String,

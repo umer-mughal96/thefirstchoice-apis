@@ -18,7 +18,10 @@ const accountRoute = require('./routes/account')
 
 
 const socketActions = require('./utils/users');
-const {checkMembershipStatus} = require("./crons");
+let currentDate = new Date('2022-08-07T11:50:30.425Z');
+
+const timestamp = currentDate.getTime();
+console.log(timestamp); // 👉️ 165839613182
 
 const app = express();
 app.use(morgan("dev"));
@@ -47,7 +50,6 @@ app.use('/api/v1/account', accountRoute)
 
 
 
-checkMembershipStatus();
 // var task = cron.schedule('* * * * * *', () =>  {
 //     console.log('will execute every minute until stopped');
 // 	setTimeout(() => {
