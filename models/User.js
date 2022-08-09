@@ -27,6 +27,7 @@ const UserSchema = new Schema(
 		},
 		referralUsername: {
 			type: String,
+			required : true
 		},
 		referralId: {
 			type: mongoose.Schema.Types.ObjectId,

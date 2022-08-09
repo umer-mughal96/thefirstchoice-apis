@@ -11,7 +11,7 @@ router.post("/register" , [
 	  .withMessage("Must be valid email"),
 	check("password")
 	  .isLength({ min: 8 })
-	  .withMessage("Minimum 8 character long")
+	  .withMessage("Minimum 8 character long"),
   ], registerUser);
 
 
