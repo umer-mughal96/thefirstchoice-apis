@@ -117,7 +117,7 @@ const userLogin = async (req, res, next) => {
 		const loginUser = await getUser({email: user.email}).select("-password")
 
 
-		return res.cookie('token', token, {maxAge: 1000 * 60 * 15, httpOnly: true}).status(200).json({success: true, loginUser});
+		return res.cookie('token', token, {maxAge: 1000 * 60 * 15, httpOnly: true, secure: process.env.NODE_ENV == 'production'} ? true : false).status(200).json({success: true, loginUser});
 	} catch (err) {
 		res.status(500).json({success: false, error: err.message});
 	}
@@ -318,7 +318,7 @@ const activateAccount = async (req, res, next) => {
 	try {
 		const {token} = req.query;
 		if (!token) {
-			return res.status(400).json({success: false, msg : "Token expired !"});
+			return res.status(400).json({success: false, msg: "Token expired !"});
 		}
 		const decoded = await jwt.decode(token, process.env.JWT_SECRET);
 		const {user} = decoded;
