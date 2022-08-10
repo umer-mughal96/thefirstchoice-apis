@@ -1,0 +1,122 @@
+const Account = require("../../models/Account");
+const Fund = require("../../models/Fund");
+const History = require("../../models/History");
+const userServices = require("../../services/user");
+const {generateReceipt} = require("../../utils/receipt");
+
+const blockUser = async (req, res, next) => {
+	try {
+		const {userId} = req.body;
+		if (!userId) {
+			return res.status(400).json({success: false, msg: "User Id required"});
+		}
+		const user = userServices.getUser({_id: userId});
+		if (!user) {
+			return res.status(400).json({success: false, msg: "Invalid User"});
+		}
+		user.blocked = true;
+		await user.save();
+		return res.status(200).json({success: true, users});
+	} catch (err) {
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+const unBlockUser = async (req, res, next) => {
+	try {
+		const {userId} = req.body;
+		if (!userId) {
+			return res.status(400).json({success: false, msg: "User Id required"});
+		}
+		const user = userServices.getUser({_id: userId});
+		if (!user) {
+			return res.status(400).json({success: false, msg: "Invalid User"});
+		}
+		user.blocked = false;
+		await user.save();
+		return res.status(200).json({success: true, users});
+	} catch (err) {
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+
+const userEmailActivationBypass = async (req, res, next) => {
+	try {
+		const {userId} = req.body;
+		if (!userId) {
+			return res.status(400).json({success: false, msg: "User Id required"});
+		}
+		const user = userServices.getUser({_id: userId});
+		if (!user) {
+			return res.status(400).json({success: false, msg: "Invalid User"});
+		}
+		user.activated = true;
+		await user.save();
+		return res.status(200).json({success: true, users});
+	} catch (err) {
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+const updateStatusOfFund = async (req, res, next) => {
+	try {
+		const {id, status} = req.body;
+		const fund = await Fund.findOne({_id: id});
+		await Fund.findOneAndUpdate({_id: id}, {$set: {status}}, {new: true});
+		const account = await Account.findOne({userId: fund.userId})
+		account.totalDeposit += fund.amount;
+		await account.save();
+		res.status(200).json({success: true, msg: "Status updated!"});
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+const addFundsToUserAccountManually = async (req, res, next) => {
+	try {
+		const {userId, fundAmount} = req.body;
+
+		if(!userId || fundAmount){
+			return res.status(400).json({success : false , msg : "required params missing!"})
+		}
+		const {id} = req.user;
+		const acc = await Account.fndOne({_id: userId});
+		const receipt = {
+			from: id,
+			to: userId,
+			receiptType: 'e-money-transfer',
+			userId: userId,
+			amount:fundAmount
+		}
+		await History.create(receipt);
+		acc.totalDeposit += fundAmount;
+		await acc.save();
+		res.status(200).json({success: true, msg: "Funds Updaetd!"});
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+const getAllUsersFunds = async (req, res, next) => {
+	try {
+		const allFunds = await Fund.find();
+		res.status(200).json({success: true, funds: allFunds});
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+
+
+module.exports = {
+	blockUser,
+	unBlockUser,
+	userEmailActivationBypass,
+	addFundsToUserAccountManually,
+	updateStatusOfFund,
+	getAllUsersFunds
+};

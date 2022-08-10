@@ -1,3 +1,4 @@
+process.env.TZ = 'Asia/karachi'
 const express = require("express");
 const morgan = require("morgan");
 const dotenv = require("dotenv");
@@ -5,7 +6,7 @@ const colors = require("colors");
 const cors = require("cors");
 const connectDB = require("./config/db");
 const cookie = require('cookie-parser')
-const helmet  = require("helmet")
+const helmet = require("helmet")
 const cron = require('node-cron')
 
 
@@ -14,6 +15,7 @@ const userRoute = require('./routes/user')
 const fundRoute = require('./routes/fund');
 const membershipRoute = require('./routes/membership')
 const accountRoute = require('./routes/account')
+const adminRoute = require('./routes/admin');
 
 
 
@@ -28,11 +30,11 @@ app.use(morgan("dev"));
 app.use(helmet())
 app.use(cookie())
 app.use(cors({
-  origin: ['http://localhost:3000','https://thefirstchoice.org'],
-  credentials: true
+	origin: ['http://localhost:3000', 'https://thefirstchoice.org'],
+	credentials: true
 }));
-app.use(express.json({ extended: false }));
-dotenv.config({ path: ".env" });
+app.use(express.json({extended: false}));
+dotenv.config({path: ".env"});
 
 connectDB();
 
@@ -47,6 +49,7 @@ app.use('/api/v1/user', userRoute)
 app.use('/api/v1/fund', fundRoute)
 app.use('/api/v1/membership', membershipRoute)
 app.use('/api/v1/account', accountRoute)
+app.use('/api/v1/admin', adminRoute)
 
 
 
@@ -57,17 +60,18 @@ app.use('/api/v1/account', accountRoute)
 // 	},5000)
 // });
 
-
+const nDate = new Date()
+  
+  console.log(nDate);
 
 const PORT = process.env.PORT || 8001;
 
 
-
 const server = app.listen(PORT, () => {
-  console.log(
-    `Server is running in ${process.env.NODE_ENV} mode on port ${PORT}`.yellow
-      .bold
-  );
+	console.log(
+		`Server is running in ${process.env.NODE_ENV} mode on port ${PORT}`.yellow
+			.bold
+	);
 });
 
 const io = require("./utils/socket").init(server);
@@ -78,31 +82,31 @@ const io = require("./utils/socket").init(server);
 
 io.on("connection", (socket) => {
 
-	io.emit("userConnected", { msg: "Connected" });
-  
+	io.emit("userConnected", {msg: "Connected"});
+
 	socket.on("info", async (data) => {
-  
-	  let id = data._id;
-	  let socketId = socket.id
-  
-  
-	  let userSocketIdExist = socketActions.findUserBySocketId(socketId);
-	  let userIdExist = socketActions.findUserById(id);
-	  if (!userSocketIdExist && !userIdExist) {
-		socketActions.addUser({ id, socket_id: socketId });
-	  }
-  
+
+		let id = data._id;
+		let socketId = socket.id
+
+
+		let userSocketIdExist = socketActions.findUserBySocketId(socketId);
+		let userIdExist = socketActions.findUserById(id);
+		if (!userSocketIdExist && !userIdExist) {
+			socketActions.addUser({id, socket_id: socketId});
+		}
+
 	});
-  
-  
-  
-  
-  
+
+
+
+
+
 	socket.on("disconnect", async function () {
-	  let index = socketActions.findIndex(socket.id)
-	  socketActions.removeUser(index)
+		let index = socketActions.findIndex(socket.id)
+		socketActions.removeUser(index)
 	});
-  });
+});
 
 
 

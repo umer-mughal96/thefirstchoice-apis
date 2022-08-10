@@ -1,3 +1,4 @@
+const Account = require("../models/Account");
 const User = require("../models/User");
 
 const getUser = (obj) => {
@@ -16,6 +17,7 @@ const updateUser = (id, obj) => {
   return User.findOneAndUpdate({ _id: id }, { $set: obj }, { new: true });
 };
 
+const getCompanyAccount = (id) => Account.findOne({userId : id});
 const deleteUser = (id, obj) => {
   return User.findOneAndDelete({ _id: id });
 };
@@ -31,4 +33,5 @@ module.exports = {
   updateUser,
   deleteUser,
   getPackagesDetail,
+  getCompanyAccount
 };

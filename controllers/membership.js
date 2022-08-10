@@ -1,4 +1,4 @@
-const {getUser} = require("../services/user");
+const {getUser, getCompanyAccount} = require("../services/user");
 const Membership = require("../models/Membership");
 const {memberships} = require("../data/membership");
 const Account = require("../models/Account");
@@ -42,6 +42,7 @@ const userBuyMembership = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		const {membershipId, packageAmount, unlockLevels} = req.body;
+		let totalPackageAmount = packageAmount;
 		const currenntPackgaeDetails = memberships.find((mem) => mem.membershipId == membershipId && mem.unlockLevels == unlockLevels && mem.packageAmount == packageAmount);
 
 		if (!currenntPackgaeDetails) {
@@ -49,11 +50,6 @@ const userBuyMembership = async (req, res, next) => {
 		}
 		currenntPackgaeDetails.userId = id;
 		currenntPackgaeDetails.isPaid = true;
-
-
-
-
-
 		const userMemberships = await Membership.find({userId: id});
 		let isAnyMembershipUserHave = false;
 		userMemberships.find(membership => {
@@ -72,13 +68,6 @@ const userBuyMembership = async (req, res, next) => {
 			if (accountDetails.totalDeposit > currenntPackgaeDetails.packageAmount || accountDetails.totalDeposit == currenntPackgaeDetails.packageAmount) {
 
 				//Write Algo here if user have enouugh balance and right package and nothing pack active.
-				existingUser.membershipId = membershipId;
-				existingUser.isMembershipActive = false;
-				await existingUser.save()
-				const accountDetailss = await Account.findOne({userId: id});
-				accountDetailss.totalDeposit -= packageAmount;
-				await accountDetailss.save();
-				await Membership.create(currenntPackgaeDetails);
 				const referralChainUsers = {
 					directReferral: null,
 					level1: null,
@@ -106,7 +95,7 @@ const userBuyMembership = async (req, res, next) => {
 				}
 
 				const user = await getUser({_id: id});
-				if (user.referralId) {
+				if (user?.referralId) {
 					// Direct Level 
 					const getMyDirectReferralUser = await getUser({_id: user.referralId});
 					if (getMyDirectReferralUser.membershipId >= 1) {
@@ -122,27 +111,26 @@ const userBuyMembership = async (req, res, next) => {
 						const recept = await generateReceipt(receipt);
 					}
 					if (!getMyDirectReferralUser.referralId) {
-						return res.status(200).json({success: true, msg: "Comission recorded!", referralChainUsers});
+
 
 					} else {
 						// Level 1 Start
 						const getLevel1ReferralUser = await getUser({_id: getMyDirectReferralUser.referralId})
 						if (getLevel1ReferralUser.membershipId >= 1 && memberships.find((mem) => mem.membershipId == getLevel1ReferralUser.membershipId).unlockLevels >= 1) {
 							referralChainUsers.level1 = getLevel1ReferralUser._id;
-							referralChainUsers.directReferral = getMyDirectReferralUser._id;
 							const receipt = {
 								from: user._id,
 								to: getLevel1ReferralUser._id,
 								receiptType: 'indirect',
 								userId: getLevel1ReferralUser._id,
-								amount: (percentageAmount['indirect'] / 100) * packageAmount
+								amount: (percentageAmount['1'] / 100) * packageAmount
 							}
 
 							const recept = await generateReceipt(receipt);
 
 						}
 						if (!getLevel1ReferralUser.referralId) {
-							return res.status(200).json({success: true, msg: "Comission recorded!", referralChainUsers, level: 'direct'});
+
 						} else {
 							// Level 2 Start
 							const getLevel2ReferralUser = await getUser({_id: getLevel1ReferralUser.referralId})
@@ -153,13 +141,13 @@ const userBuyMembership = async (req, res, next) => {
 									to: getLevel2ReferralUser._id,
 									receiptType: 'indirect',
 									userId: getLevel2ReferralUser._id,
-									amount: (percentageAmount['indirect'] / 100) * packageAmount
+									amount: (percentageAmount['2'] / 100) * packageAmount
 								}
 
 								const recept = await generateReceipt(receipt);
 							}
 							if (!getLevel2ReferralUser.referralId) {
-								return res.status(200).json({success: true, msg: "Comission recorded!", referralChainUsers, level: '1'});
+
 							} else {
 								// Level 3 Start
 								const getLevel3ReferralUser = await getUser({_id: getLevel2ReferralUser.referralId})
@@ -170,13 +158,13 @@ const userBuyMembership = async (req, res, next) => {
 										to: getLevel3ReferralUser._id,
 										receiptType: 'indirect',
 										userId: getLevel3ReferralUser._id,
-										amount: (percentageAmount['indirect'] / 100) * packageAmount
+										amount: (percentageAmount['3'] / 100) * packageAmount
 									}
 
 									const recept = await generateReceipt(receipt);
 								}
 								if (!getLevel3ReferralUser.referralId) {
-									return res.status(200).json({success: true, msg: "Comission recorded!", referralChainUsers, level: '2'});
+
 								} else {
 									// Level 4 Start
 									const getLevel4ReferralUser = await getUser({_id: getLevel3ReferralUser.referralId})
@@ -187,13 +175,13 @@ const userBuyMembership = async (req, res, next) => {
 											to: getLevel4ReferralUser._id,
 											receiptType: 'indirect',
 											userId: getLevel4ReferralUser._id,
-											amount: (percentageAmount['indirect'] / 100) * packageAmount
+											amount: (percentageAmount['4'] / 100) * packageAmount
 										}
 
 										const recept = await generateReceipt(receipt);
 									}
 									if (!getLevel4ReferralUser.referralId) {
-										return res.status(200).json({success: true, msg: "Comission recorded!", referralChainUsers, level: '3'});
+
 									} else {
 										// Level 5 Start
 										const getLevel5ReferralUser = await getUser({_id: getLevel4ReferralUser.referralId})
@@ -204,13 +192,13 @@ const userBuyMembership = async (req, res, next) => {
 												to: getLevel5ReferralUser._id,
 												receiptType: 'indirect',
 												userId: getLevel5ReferralUser._id,
-												amount: (percentageAmount['indirect'] / 100) * packageAmount
+												amount: (percentageAmount['5'] / 100) * packageAmount
 											}
 
 											const recept = await generateReceipt(receipt);
 										}
 										if (!getLevel5ReferralUser.referralId) {
-											return res.status(200).json({success: true, msg: "Comission recorded!", referralChainUsers, level: '4'});
+
 										} else {
 											// Level 6 Start
 											const getLevel6ReferralUser = await getUser({_id: getLevel5ReferralUser.referralId})
@@ -221,13 +209,13 @@ const userBuyMembership = async (req, res, next) => {
 													to: getLevel6ReferralUser._id,
 													receiptType: 'indirect',
 													userId: getLevel6ReferralUser._id,
-													amount: (percentageAmount['indirect'] / 100) * packageAmount
+													amount: (percentageAmount['6'] / 100) * packageAmount
 												}
 
 												const recept = await generateReceipt(receipt);
 											}
 											if (!getLevel6ReferralUser.referralId) {
-												return res.status(200).json({success: true, msg: "Comission recorded!", referralChainUsers, level: '4'});
+
 											} else {
 												// Level 7 Start
 												const getLevel7ReferralUser = await getUser({_id: getLevel6ReferralUser.referralId})
@@ -238,13 +226,13 @@ const userBuyMembership = async (req, res, next) => {
 														to: getLevel7ReferralUser._id,
 														receiptType: 'indirect',
 														userId: getLevel7ReferralUser._id,
-														amount: (percentageAmount['indirect'] / 100) * packageAmount
+														amount: (percentageAmount['7'] / 100) * packageAmount
 													}
 
 													const recept = await generateReceipt(receipt);
 												}
 												if (!getLevel7ReferralUser.referralId) {
-													return res.status(200).json({success: true, msg: "Comission recorded!", referralChainUsers, level: '4'});
+
 												} else {
 													// Level 8 Start
 													const getLevel8ReferralUser = await getUser({_id: getLevel7ReferralUser.referralId})
@@ -255,13 +243,13 @@ const userBuyMembership = async (req, res, next) => {
 															to: getLevel8ReferralUser._id,
 															receiptType: 'indirect',
 															userId: getLevel8ReferralUser._id,
-															amount: (percentageAmount['indirect'] / 100) * packageAmount
+															amount: (percentageAmount['8'] / 100) * packageAmount
 														}
 
 														const recept = await generateReceipt(receipt);
 													}
 													if (!getLevel8ReferralUser.referralId) {
-														return res.status(200).json({success: true, msg: "Comission recorded!", referralChainUsers, level: '4'});
+
 													} else {
 														// Level 9 Start
 														const getLevel9ReferralUser = await getUser({_id: getLevel8ReferralUser.referralId})
@@ -272,13 +260,10 @@ const userBuyMembership = async (req, res, next) => {
 																to: getLevel9ReferralUser._id,
 																receiptType: 'indirect',
 																userId: getLevel9ReferralUser._id,
-																amount: (percentageAmount['indirect'] / 100) * packageAmount
+																amount: (percentageAmount['9'] / 100) * packageAmount
 															}
 
 															const recept = await generateReceipt(receipt);
-														}
-														if (!getLevel9ReferralUser.referralId) {
-															return res.status(200).json({success: true, msg: "Comission recorded!", referralChainUsers, level: '4'});
 														}
 													}
 												}
@@ -290,6 +275,24 @@ const userBuyMembership = async (req, res, next) => {
 						}
 
 					}
+
+					existingUser.membershipId = membershipId;
+					existingUser.isMembershipActive = false;
+					await existingUser.save();
+					const accountDetailss = await Account.findOne({userId: id});
+					accountDetailss.totalDeposit -= packageAmount;
+					await accountDetailss.save();
+					await Membership.create(currenntPackgaeDetails);
+					const receipt = {
+						from: user._id,
+						to: process.env.COMPANY_ACC_ID,
+						receiptType: 'package',
+						userId: process.env.COMPANY_ACC_ID,
+						amount: packageAmount
+					}
+					const recept = await generateReceipt(receipt);
+					return res.status(201).json({success: true, msg: "Membership Created!", referralChainUsers});
+
 				} else {
 					return res.status(201).json({success: true, msg: "Membership Created without referral!"});
 				}

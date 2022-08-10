@@ -16,6 +16,7 @@ const sendEmailToUser = require("../utils/email");
 const {updateUser} = require("../services/user");
 const cron = require('node-cron')
 const jwt = require("jsonwebtoken");
+const moment = require("moment");
 //POST        @REGISTER USER
 //API         @  '/register '
 
@@ -116,8 +117,10 @@ const userLogin = async (req, res, next) => {
 		const token = await generateToken(payload);
 		const loginUser = await getUser({email: user.email}).select("-password")
 
+		var inOneHour = new Date(new Date().getTime() + 1 * 60 * 1000);
+		
 
-		return res.cookie('token', token, {maxAge: 1000 * 60 * 15, httpOnly: true, secure: process.env.NODE_ENV == 'production'} ? true : false).status(200).json({success: true, loginUser});
+		return res.cookie('token', token, {expires: inOneHour, httpOnly: true, secure: process.env.NODE_ENV == 'production' ? true : false}).status(200).json({success: true, loginUser});
 	} catch (err) {
 		res.status(500).json({success: false, error: err.message});
 	}

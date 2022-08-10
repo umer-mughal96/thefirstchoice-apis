@@ -1,4 +1,6 @@
-const History = require("../models/History")
+const Account = require("../models/Account");
+const History = require("../models/History");
+const {getCompanyAccount} = require("../services/user");
 
 const generateReceipt = async ({from, to, receiptType, amount, userId}) => {
 	try {
@@ -9,10 +11,10 @@ const generateReceipt = async ({from, to, receiptType, amount, userId}) => {
 			userId,
 			amount,
 		}
-
-		await History.create(receipt)
-
-		// await History.create()
+		const toAccount = await Account.findOne({userId : to});
+		toAccount.totalDeposit += amount;
+		await toAccount.save()
+		await History.create(receipt);
 	} catch (error) {
 		console.log("🚀 ~ file: receipt.js ~ line 5 ~ generateReceipt ~ error", error)
 
