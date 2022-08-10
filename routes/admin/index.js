@@ -16,6 +16,7 @@ router.get("/all-funds", authenticated ,  isAdmin, getAllUsersFunds);
 
 router.post("/approve-fund", authenticated ,  isAdmin, updateStatusOfFund);
 router.post("/add/fund-manually", authenticated ,  isAdmin, addFundsToUserAccountManually);
+router.post("/update/password", authenticated ,  isAdmin, addFundsToUserAccountManually);
 
 
 module.exports = router;

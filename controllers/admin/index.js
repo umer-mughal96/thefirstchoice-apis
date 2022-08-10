@@ -3,6 +3,7 @@ const Fund = require("../../models/Fund");
 const History = require("../../models/History");
 const userServices = require("../../services/user");
 const {generateReceipt} = require("../../utils/receipt");
+const bcrypt = require("bcrypt");
 
 const blockUser = async (req, res, next) => {
 	try {
@@ -111,6 +112,25 @@ const getAllUsersFunds = async (req, res, next) => {
 };
 
 
+const changeUserPasswordManually = async (req, res, next) => {
+	try {
+		const {username  , password}= req.body;
+		if(!username && !password){
+			return res.status(400).json({success: false, msg :'Invalid Data!'});
+		}
+
+		const salt = await bcrypt.genSalt(10);
+		let newDcryptPassword = await bcrypt.hash(password, salt);
+		await User.findOneAndUpdate({ username }, { $set: {password: newDcryptPassword} }, { new: true });
+		res.status(200).json({success: true, msg : 'Password Updated!'});
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+
+
 
 module.exports = {
 	blockUser,
@@ -118,5 +138,6 @@ module.exports = {
 	userEmailActivationBypass,
 	addFundsToUserAccountManually,
 	updateStatusOfFund,
-	getAllUsersFunds
+	getAllUsersFunds,
+	changeUserPasswordManually
 };

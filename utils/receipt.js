@@ -12,7 +12,7 @@ const generateReceipt = async ({from, to, receiptType, amount, userId}) => {
 			amount,
 		}
 		const toAccount = await Account.findOne({userId : to});
-		toAccount.totalDeposit += amount;
+		toAccount.referralEarning += amount;
 		await toAccount.save()
 		await History.create(receipt);
 	} catch (error) {

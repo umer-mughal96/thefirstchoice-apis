@@ -49,7 +49,7 @@ const registerUser = async (req, res, next) => {
 		let referralAccount = null;
 		let user = null;
 		if (referralUsername) {
-			referralAccount = await getUser({username: referralUsername});
+			referralAccount = await getUser({username:referralUsername});
 			if (!referralAccount) {
 				return res.status(400).json({success: false, msg: "Referral does not exist!"})
 			}
@@ -58,7 +58,8 @@ const registerUser = async (req, res, next) => {
 				user = await User.create({...req.body, password: newDcryptPassword, referralId: referralAccount?._id ? referralAccount?._id : null, referralUsername: referralUsername ? referralUsername : null});
 			}
 		} else {
-			user = await User.create({...req.body, password: newDcryptPassword, referralId: null, referralUsername: null});
+			// user = await User.create({...req.body, password: newDcryptPassword, referralId: null, referralUsername: null});
+			return res.status(400).json({success:false ,msg : 'Referral Required!'});
 		}
 		await AccountDetails.create({userId: user.id})
 		const payload = {

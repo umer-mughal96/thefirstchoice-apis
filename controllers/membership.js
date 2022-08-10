@@ -42,7 +42,6 @@ const userBuyMembership = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		const {membershipId, packageAmount, unlockLevels} = req.body;
-		let totalPackageAmount = packageAmount;
 		const currenntPackgaeDetails = memberships.find((mem) => mem.membershipId == membershipId && mem.unlockLevels == unlockLevels && mem.packageAmount == packageAmount);
 
 		if (!currenntPackgaeDetails) {
@@ -294,6 +293,15 @@ const userBuyMembership = async (req, res, next) => {
 					return res.status(201).json({success: true, msg: "Membership Created!", referralChainUsers});
 
 				} else {
+					await Membership.create(currenntPackgaeDetails);
+					const receipt = {
+						from: user._id,
+						to: process.env.COMPANY_ACC_ID,
+						receiptType: 'package',
+						userId: process.env.COMPANY_ACC_ID,
+						amount: packageAmount
+					}
+					const recept = await generateReceipt(receipt);
 					return res.status(201).json({success: true, msg: "Membership Created without referral!"});
 				}
 

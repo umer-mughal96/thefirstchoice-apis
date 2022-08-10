@@ -44,10 +44,6 @@ const AccountDetailsSchema = new Schema(
 			type: Number,
 			default: 0
 		},
-		directReferral: {
-			type: Number,
-			default: 0
-		}
 	},
 	{
 		timestamps: true,
