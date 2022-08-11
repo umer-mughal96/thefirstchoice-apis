@@ -123,7 +123,8 @@ const userLogin = async (req, res, next) => {
 		res.cookie('token', token, {
 			maxAge: 86400 * 1000, // 24 hours
 			httpOnly: true, // http only, prevents JavaScript cookie access
-			secure: process.env.NODE_ENV == 'production' ? true : false// cookie must be sent over https / ssl
+			secure: process.env.NODE_ENV == 'production' ? true : false,// cookie must be sent over https / ssl,
+			sameSite : 'none'
 		}).status(200).json({success: true, loginUser});
 		// return res.cookie('token', token, {expires: inOneHour, httpOnly: true, secure: process.env.NODE_ENV == 'production' ? true : false}).status(200).json({success: true, loginUser});
 	} catch (err) {
