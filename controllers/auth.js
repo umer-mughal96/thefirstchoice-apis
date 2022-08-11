@@ -120,8 +120,12 @@ const userLogin = async (req, res, next) => {
 
 		var inOneHour = new Date(new Date().getTime() + 600 * 60 * 1000);
 		
-
-		return res.cookie('token', token, {expires: inOneHour, httpOnly: false, secure: true , sameSite: 'none'}).status(200).json({success: true, loginUser});
+		res.cookie('token', token, {
+			maxAge: 86400 * 1000, // 24 hours
+			httpOnly: true, // http only, prevents JavaScript cookie access
+			secure: process.env.NODE_ENV == 'production' ? true : false// cookie must be sent over https / ssl
+		}).status(200).json({success: true, loginUser});
+		// return res.cookie('token', token, {expires: inOneHour, httpOnly: true, secure: process.env.NODE_ENV == 'production' ? true : false}).status(200).json({success: true, loginUser});
 	} catch (err) {
 		res.status(500).json({success: false, error: err.message});
 	}
