@@ -35,7 +35,7 @@ app.use(cors({
 }));
 app.use(express.json({extended: false}));
 dotenv.config({path: ".env"});
-
+app.enable('trust proxy')
 connectDB();
 
 
