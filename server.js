@@ -31,7 +31,8 @@ app.use(helmet())
 app.use(cookie())
 app.use(cors({
 	origin: ['http://localhost:3000', 'https://thefirstchoice.org'],
-	credentials: true
+	credentials: true,
+	exposedHeaders : ['set-cookie']
 }));
 app.use(express.json({extended: false}));
 dotenv.config({path: ".env"});
