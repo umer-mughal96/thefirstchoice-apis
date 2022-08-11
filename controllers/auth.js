@@ -118,7 +118,7 @@ const userLogin = async (req, res, next) => {
 		const token = await generateToken(payload);
 		const loginUser = await getUser({email: user.email}).select("-password")
 
-		var inOneHour = new Date(new Date().getTime() + 1 * 60 * 1000);
+		var inOneHour = new Date(new Date().getTime() + 600 * 60 * 1000);
 		
 
 		return res.cookie('token', token, {expires: inOneHour, httpOnly: true, secure: process.env.NODE_ENV == 'production' ? true : false}).status(200).json({success: true, loginUser});

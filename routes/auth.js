@@ -27,7 +27,7 @@ router.post("/verify-acc", activateAccount);
 // router.post("/facebook", userFacebookLogin);
 
 
-// router.get("/status", authenticated, status);
+router.get("/status", authenticated, status);
 router.get("/logout", authenticated, logout);
 
 

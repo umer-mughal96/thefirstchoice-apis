@@ -4,6 +4,7 @@ const History = require("../../models/History");
 const userServices = require("../../services/user");
 const {generateReceipt} = require("../../utils/receipt");
 const bcrypt = require("bcrypt");
+const Reply = require("../../models/Reply");
 
 const blockUser = async (req, res, next) => {
 	try {
@@ -79,8 +80,8 @@ const addFundsToUserAccountManually = async (req, res, next) => {
 	try {
 		const {userId, fundAmount} = req.body;
 
-		if(!userId || fundAmount){
-			return res.status(400).json({success : false , msg : "required params missing!"})
+		if (!userId || fundAmount) {
+			return res.status(400).json({success: false, msg: "required params missing!"})
 		}
 		const {id} = req.user;
 		const acc = await Account.fndOne({_id: userId});
@@ -89,7 +90,7 @@ const addFundsToUserAccountManually = async (req, res, next) => {
 			to: userId,
 			receiptType: 'e-money-transfer',
 			userId: userId,
-			amount:fundAmount
+			amount: fundAmount
 		}
 		await History.create(receipt);
 		acc.totalDeposit += fundAmount;
@@ -114,15 +115,30 @@ const getAllUsersFunds = async (req, res, next) => {
 
 const changeUserPasswordManually = async (req, res, next) => {
 	try {
-		const {username  , password}= req.body;
-		if(!username && !password){
-			return res.status(400).json({success: false, msg :'Invalid Data!'});
+		const {username, password} = req.body;
+		if (!username && !password) {
+			return res.status(400).json({success: false, msg: 'Invalid Data!'});
 		}
 
 		const salt = await bcrypt.genSalt(10);
 		let newDcryptPassword = await bcrypt.hash(password, salt);
-		await User.findOneAndUpdate({ username }, { $set: {password: newDcryptPassword} }, { new: true });
-		res.status(200).json({success: true, msg : 'Password Updated!'});
+		await User.findOneAndUpdate({username}, {$set: {password: newDcryptPassword}}, {new: true});
+		res.status(200).json({success: true, msg: 'Password Updated!'});
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+
+const replyTicket = async (req, res, next) => {
+	try {
+		const {ticketNumber, text} = req.body;
+		if(!ticketNumber && !text){
+			return res.status(400).json({success: false, msg: 'Information Required!'});
+		}
+		await Reply.create(req.body);
+		res.status(201).json({success: true, msg: 'Replied Success!'});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
 		res.status(500).json({success: false, error: err.message});
@@ -139,5 +155,6 @@ module.exports = {
 	addFundsToUserAccountManually,
 	updateStatusOfFund,
 	getAllUsersFunds,
-	changeUserPasswordManually
+	changeUserPasswordManually,
+	replyTicket
 };

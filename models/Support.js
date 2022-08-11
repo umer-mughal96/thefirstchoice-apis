@@ -20,18 +20,9 @@ const SupportSchema = new Schema(
 			type : String,
 			required : true
 		},
-		ticket_number : {
+		ticketNumber : {
 			type : Number,
 			required : true
-		},
-		status : {
-			type : String,
-			required : true,
-			enum : ['completed' , 'pending' , 'rejected'],
-			default : 'pending'
-		},
-		action : {
-			type : String,
 		},
 	},
 	{
@@ -39,4 +30,4 @@ const SupportSchema = new Schema(
 	}
 );
 
-module.exports = mongoose.model("account", SupportSchema);
+module.exports = mongoose.model("support", SupportSchema);
