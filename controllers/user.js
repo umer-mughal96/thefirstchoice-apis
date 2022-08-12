@@ -30,9 +30,10 @@ const getAllUsers = async (req, res, next) => {
 		const {limit, skip, activated, username} = req.query;
 
 		var query = {};
-		if (activated) {
-			query["activated"] = Boolean(activated);
+		if (activated || !activated) {
+			query["activated"] = activated
 		}
+	
 		if (username) {
 			query["username"] = {
 				"$regex": username, "$options": "i"
