@@ -9,8 +9,9 @@ const getAllConditionalUsers = (condition) => {
   return User.find(condition).select("-password");
 };
 
-const getAllUsers = () => {
-  return User.find().select("-password");
+const getAllUsers = (query,pagination) => {
+console.log("🚀 ~ file: user.js ~ line 13 ~ getAllUsers ~ query", query)
+  return User.find(query,{},pagination).select("-password");
 };
 
 const updateUser = (id, obj) => {

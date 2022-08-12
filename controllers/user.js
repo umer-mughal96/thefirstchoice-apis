@@ -27,8 +27,40 @@ const updateuserDetails = async (req, res, next) => {
 
 const getAllUsers = async (req, res, next) => {
 	try {
-		const allUsers = await userServices.getAllUsers()
-		res.status(200).json({success: true, users: allUsers});
+		const {limit, skip, activated, username} = req.query;
+
+		var query = {};
+		if (activated) {
+			query["activated"] = Boolean(activated);
+		}
+		if (username) {
+			query["username"] = {
+				"$regex": username, "$options": "i"
+			};
+		}
+		const limitSkip = {
+			limit: +limit, skip: +skip
+		}
+
+		const allUsers = await userServices.getAllUsers(query, limitSkip)
+		const allUsersLength = await userServices.getAllUsers(query)
+		let pageLimit;
+		let pageNumber;
+
+		if (limit) {
+			pageLimit = +limit;
+		}
+
+		if (skip) {
+			pageNumber = skip / limit;
+		}
+
+		const pagination = {
+			total: allUsersLength.length,
+			pageLimit,
+			pageNumber
+		};
+		res.status(200).json({success: true, pagination, users: allUsers});
 	} catch (err) {
 		console.log(err)
 		res.status(500).json({success: false, error: err.message});
@@ -39,10 +71,10 @@ const uploadProfileImage = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		const obj = {
-			profileImage : `${process.env.SERVER_URL}/images/${req.file.filename}`
+			profileImage: `${process.env.SERVER_URL}/images/${req.file.filename}`
 		}
 
-		await userServices.updateUser(id , obj);
+		await userServices.updateUser(id, obj);
 		res.status(200).json({success: true});
 	} catch (err) {
 		console.log(err)
@@ -53,8 +85,8 @@ const uploadProfileImage = async (req, res, next) => {
 const getUserAccountDetails = async (req, res, next) => {
 	try {
 		const {id} = req.user;
-		const account =await  Account.findOne({userId : id})
-		res.status(200).json({success: true , account });
+		const account = await Account.findOne({userId: id})
+		res.status(200).json({success: true, account});
 	} catch (err) {
 		console.log(err)
 		res.status(500).json({success: false, error: err.message});
