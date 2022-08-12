@@ -29,7 +29,10 @@ const MembershipSchema = new Schema(
 		},
 		expired: {
 			type: Boolean,
-			default : null
+			default : false
+		},
+		expiry: {
+			type: Date,
 		},
 		unlockLevels: {
 			type: Number,

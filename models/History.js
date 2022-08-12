@@ -10,7 +10,7 @@ const HistorySchema = new Schema(
 		},
 		receiptType : {
 			type: String,
-			enum: ['direct','indirect','roi' , 'package', 'e-money-transfer',],
+			enum: ['direct','indirect','roi' , 'package', 'e-money-transfer','fund-approved'],
 			required : true
 		},
 		amount: {

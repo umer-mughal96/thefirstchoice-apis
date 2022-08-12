@@ -3,6 +3,7 @@ const Membership = require("../models/Membership");
 const {memberships} = require("../data/membership");
 const Account = require("../models/Account");
 const {generateReceipt} = require("../utils/receipt");
+const History = require("../models/History");
 
 const addMembership = async (req, res, next) => {
 	try {
@@ -43,12 +44,19 @@ const userBuyMembership = async (req, res, next) => {
 		const {id} = req.user;
 		const {membershipId, packageAmount, unlockLevels} = req.body;
 		const currenntPackgaeDetails = memberships.find((mem) => mem.membershipId == membershipId && mem.unlockLevels == unlockLevels && mem.packageAmount == packageAmount);
-
+		function addDays(date, days) {
+			var result = new Date(date);
+			result.setHours(23, 59, 0, 0);
+			result.setDate(result.getDate() + days);
+			return result;
+		}
 		if (!currenntPackgaeDetails) {
 			return res.status(400).json({success: true, msg: "Package details are incorrect"})
 		}
 		currenntPackgaeDetails.userId = id;
 		currenntPackgaeDetails.isPaid = true;
+		currenntPackgaeDetails.expiry = addDays(new Date(), 365);
+
 		const userMemberships = await Membership.find({userId: id});
 		let isAnyMembershipUserHave = false;
 		userMemberships.find(membership => {
@@ -283,25 +291,31 @@ const userBuyMembership = async (req, res, next) => {
 					await accountDetailss.save();
 					await Membership.create(currenntPackgaeDetails);
 					const receipt = {
-						from: user._id,
-						to: process.env.COMPANY_ACC_ID,
+						from: process.env.COMPANY_ACC_ID,
+						to: user._id,
 						receiptType: 'package',
-						userId: process.env.COMPANY_ACC_ID,
+						userId: user._id,
 						amount: packageAmount
 					}
-					const recept = await generateReceipt(receipt);
+					await History.create(receipt);
 					return res.status(201).json({success: true, msg: "Membership Created!", referralChainUsers});
 
 				} else {
 					await Membership.create(currenntPackgaeDetails);
+					existingUser.membershipId = membershipId;
+					existingUser.isMembershipActive = false;
+					await existingUser.save();
+					const accountDetailss = await Account.findOne({userId: id});
+					accountDetailss.totalDeposit -= packageAmount;
+					await accountDetailss.save();
 					const receipt = {
-						from: user._id,
-						to: process.env.COMPANY_ACC_ID,
+						from: process.env.COMPANY_ACC_ID,
+						to: user._id,
 						receiptType: 'package',
-						userId: process.env.COMPANY_ACC_ID,
+						userId: user._id,
 						amount: packageAmount
 					}
-					const recept = await generateReceipt(receipt);
+					await History.create(receipt);
 					return res.status(201).json({success: true, msg: "Membership Created without referral!"});
 				}
 

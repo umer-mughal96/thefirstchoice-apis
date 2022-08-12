@@ -44,8 +44,8 @@ const getAllUsers = async (req, res, next) => {
 			limit: +limit, skip: +skip
 		}
 
-		const allUsers = await userServices.getAllUsers(query, limitSkip)
-		const allUsersLength = await userServices.getAllUsers(query)
+		const allUsers = await userServices.getAllUsers(query, limitSkip);
+		const allUsersLength = await userServices.getAllUsers(query);
 		let pageLimit;
 		let pageNumber;
 

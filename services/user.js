@@ -2,37 +2,37 @@ const Account = require("../models/Account");
 const User = require("../models/User");
 
 const getUser = (obj) => {
-  return User.findOne(obj);
+	return User.findOne(obj);
 };
 
 const getAllConditionalUsers = (condition) => {
-  return User.find(condition).select("-password");
+	return User.find(condition).select("-password");
 };
 
-const getAllUsers = (query,pagination) => {
-console.log("🚀 ~ file: user.js ~ line 13 ~ getAllUsers ~ query", query)
-  return User.find(query,{},pagination).select("-password");
+const getAllUsers = (query, pagination) => {
+	query.role = 'user'
+	return User.find(query, {}, pagination).select("-password");
 };
 
 const updateUser = (id, obj) => {
-  return User.findOneAndUpdate({ _id: id }, { $set: obj }, { new: true });
+	return User.findOneAndUpdate({_id: id}, {$set: obj}, {new: true});
 };
 
-const getCompanyAccount = (id) => Account.findOne({userId : id});
+const getCompanyAccount = (id) => Account.findOne({userId: id});
 const deleteUser = (id, obj) => {
-  return User.findOneAndDelete({ _id: id });
+	return User.findOneAndDelete({_id: id});
 };
 
 const getPackagesDetail = () => {
-  return User.find().select("package");
+	return User.find().select("package");
 };
 
 module.exports = {
 	getUser,
-  getAllConditionalUsers,
-  getAllUsers,
-  updateUser,
-  deleteUser,
-  getPackagesDetail,
-  getCompanyAccount
+	getAllConditionalUsers,
+	getAllUsers,
+	updateUser,
+	deleteUser,
+	getPackagesDetail,
+	getCompanyAccount
 };

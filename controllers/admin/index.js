@@ -5,6 +5,7 @@ const userServices = require("../../services/user");
 const {generateReceipt} = require("../../utils/receipt");
 const bcrypt = require("bcrypt");
 const Reply = require("../../models/Reply");
+const {allUserFunds} = require("../../services/funds");
 
 const blockUser = async (req, res, next) => {
 	try {
@@ -64,10 +65,21 @@ const userEmailActivationBypass = async (req, res, next) => {
 const updateStatusOfFund = async (req, res, next) => {
 	try {
 		const {id, status} = req.body;
+		if(!id || !status){
+			return res.status(400).json({success: false, msg: "Params Required!"});
+		}
 		const fund = await Fund.findOne({_id: id});
 		await Fund.findOneAndUpdate({_id: id}, {$set: {status}}, {new: true});
 		const account = await Account.findOne({userId: fund.userId})
 		account.totalDeposit += fund.amount;
+		const receipt = {
+			from : process.env.COMPANY_ACC_ID,
+			to: fund.userId,
+			receiptType : 'fund-approved',
+			userId :fund.userId,
+			amount: fund.amount,
+		}
+		await History.create(receipt);
 		await account.save();
 		res.status(200).json({success: true, msg: "Status updated!"});
 	} catch (err) {
@@ -104,8 +116,35 @@ const addFundsToUserAccountManually = async (req, res, next) => {
 
 const getAllUsersFunds = async (req, res, next) => {
 	try {
-		const allFunds = await Fund.find();
-		res.status(200).json({success: true, funds: allFunds});
+		const {limit, skip, status} = req.query;
+
+		var query = {};
+		if (status || !status && status != undefined) {
+			query["status"] = status
+		}
+		const limitSkip = {
+			limit: +limit, skip: +skip
+		}
+
+		const allFunds = await allUserFunds(query, limitSkip);
+		const allFundsLength = await allUserFunds(query);
+		let pageLimit;
+		let pageNumber;
+
+		if (limit) {
+			pageLimit = +limit;
+		}
+
+		if (skip) {
+			pageNumber = skip / limit;
+		}
+
+		const pagination = {
+			total: allFundsLength.length,
+			pageLimit,
+			pageNumber
+		};
+		res.status(200).json({success: true,pagination, funds: allFunds});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
 		res.status(500).json({success: false, error: err.message});
@@ -134,7 +173,7 @@ const changeUserPasswordManually = async (req, res, next) => {
 const replyTicket = async (req, res, next) => {
 	try {
 		const {ticketNumber, text} = req.body;
-		if(!ticketNumber && !text){
+		if (!ticketNumber && !text) {
 			return res.status(400).json({success: false, msg: 'Information Required!'});
 		}
 		await Reply.create(req.body);

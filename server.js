@@ -20,6 +20,7 @@ const adminRoute = require('./routes/admin');
 
 
 const socketActions = require('./utils/users');
+const Account = require("./models/Account");
 let currentDate = new Date('2022-08-07T11:50:30.425Z');
 
 const timestamp = currentDate.getTime();
@@ -75,9 +76,6 @@ const server = app.listen(PORT, () => {
 });
 
 const io = require("./utils/socket").init(server);
-
-
-
 
 
 io.on("connection", (socket) => {

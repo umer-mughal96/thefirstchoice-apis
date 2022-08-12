@@ -49,7 +49,7 @@ const registerUser = async (req, res, next) => {
 		let referralAccount = null;
 		let user = null;
 		if (referralUsername) {
-			referralAccount = await getUser({username:referralUsername});
+			referralAccount = await getUser({username: referralUsername});
 			if (!referralAccount) {
 				return res.status(400).json({success: false, msg: "Referral does not exist!"})
 			}
@@ -58,8 +58,8 @@ const registerUser = async (req, res, next) => {
 				user = await User.create({...req.body, password: newDcryptPassword, referralId: referralAccount?._id ? referralAccount?._id : null, referralUsername: referralUsername ? referralUsername : null});
 			}
 		} else {
-			// user = await User.create({...req.body, password: newDcryptPassword, referralId: null, referralUsername: null});
-			return res.status(400).json({success:false ,msg : 'Referral Required!'});
+			// user = await User.create({...req.body, password: newDcryptPassword, referralId: null, referralUsername: null, role: 'admin', activated: true}); // For Admin
+			return res.status(400).json({success: false, msg: 'Referral Required!'});
 		}
 		await AccountDetails.create({userId: user.id})
 		const payload = {
@@ -116,8 +116,8 @@ const userLogin = async (req, res, next) => {
 		};
 
 		const token = await generateToken(payload);
-		const loginUser = await getUser({email: user.email}).select("-password")
-		return res.cookie('token', token, { httpOnly: true, secure: true, maxAge: 86400000, sameSite: 'none' }).status(200).json({success: true, loginUser});
+		const loginUser = await getUser({email: user.email}).select("-password");
+		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000, sameSite: 'none'}).status(200).json({success: true, loginUser});
 	} catch (err) {
 		res.status(500).json({success: false, error: err.message});
 	}
