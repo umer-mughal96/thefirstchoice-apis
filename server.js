@@ -30,7 +30,7 @@ app.use(morgan("dev"));
 app.use(helmet())
 app.use(cookie())
 app.use(cors({
-	origin: ['http://localhost:3000', 'https://thefirstchoice.org'],
+	origin: ['http://localhost:3000', 'https://thefirstchoice.org','https://sage-gecko-657d00.netlify.app'],
 	credentials: true,
 }));
 app.use(express.json({extended: false}));
