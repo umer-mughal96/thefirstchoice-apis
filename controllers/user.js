@@ -28,9 +28,10 @@ const updateuserDetails = async (req, res, next) => {
 const getAllUsers = async (req, res, next) => {
 	try {
 		const {limit, skip, activated, username} = req.query;
+        console.log("🚀 ~ file: user.js ~ line 31 ~ getAllUsers ~ activated", activated)
 
 		var query = {};
-		if (activated || !activated) {
+		if (activated || !activated && activated != undefined) {
 			query["activated"] = activated
 		}
 	
