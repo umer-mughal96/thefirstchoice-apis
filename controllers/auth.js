@@ -117,7 +117,7 @@ const userLogin = async (req, res, next) => {
 
 		const token = await generateToken(payload);
 		const loginUser = await getUser({email: user.email}).select("-password");
-		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000, sameSite: 'none'}).status(200).json({success: true, loginUser});
+		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000, sameSite: 'None'}).status(200).json({success: true, loginUser});
 	} catch (err) {
 		res.status(500).json({success: false, error: err.message});
 	}
