@@ -116,8 +116,8 @@ const userLogin = async (req, res, next) => {
 		};
 
 		const token = await generateToken(payload);
-		const loginUser = await getUser({email: user.email}).select("-password");
-		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000, sameSite: 'None'}).status(200).json({success: true, loginUser});
+		const loginUser = await getUser({email: user.email}).select("-password");        //  sameSite: 'None' for productionnonly
+		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000 }).status(200).json({success: true, activated: loginUser.activated , blocked : loginUser.blocked});
 	} catch (err) {
 		res.status(500).json({success: false, error: err.message});
 	}
@@ -345,6 +345,18 @@ const status = async (req, res, next) => {
 	}
 };
 
+const getMe = async (req, res, next) => {
+	try {
+		const {id} = req.user ;
+		const user = await getUser({_id: id}).select('-password -role')
+		res.status(200).json({success: true , user });
+	} catch (err) {
+        console.log("🚀 ~ file: auth.js ~ line 354 ~ getMe ~ err", err)
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+
 const logout = async (req, res, next) => {
 	try {
 		res.clearCookie("token").status(200).json({success: true});
@@ -363,5 +375,6 @@ module.exports = {
 	userFacebookLogin,
 	status,
 	logout,
-	activateAccount
+	activateAccount,
+	getMe
 };

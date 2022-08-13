@@ -2,7 +2,7 @@ const express = require("express");
 const {authenticated} = require("../../middleware/auth");
 const {isAdmin} = require("../../middleware/roles");
 const router = express.Router();
-const {blockUser, unBlockUser, userEmailActivationBypass, updateStatusOfFund,getAllUsersFunds, addFundsToUserAccountManually, replyTicket}= require('../../controllers/admin');
+const {blockUser, unBlockUser, userEmailActivationBypass, updateStatusOfFund,getAllUsersFunds, addFundsToUserAccountManually, replyTicket, getUserAllDetail}= require('../../controllers/admin');
 
 
 
@@ -18,6 +18,7 @@ router.post("/approve-fund", authenticated ,  isAdmin, updateStatusOfFund);
 router.post("/add/fund-manually", authenticated ,  isAdmin, addFundsToUserAccountManually);
 router.post("/update/password", authenticated ,  isAdmin, addFundsToUserAccountManually);
 router.post("/ticket/reply", authenticated ,  isAdmin, replyTicket);
+router.get("/user/detail", authenticated ,  isAdmin, getUserAllDetail);
 
 
 module.exports = router;
