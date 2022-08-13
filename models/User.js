@@ -15,7 +15,7 @@ const UserSchema = new Schema(
 		username: {
 			type: String,
 			required: true,
-			unique : true
+			unique: true
 		},
 		phoneNumber: {
 			type: String,
@@ -38,13 +38,13 @@ const UserSchema = new Schema(
 			type: String,
 			required: true,
 		},
-		membershipId : {
-			type : Number,
-			default : 0
+		membershipId: {
+			type: Number,
+			default: 0
 		},
-		isMembershipActive : {
-			type : Boolean,
-			default  : false,
+		isMembershipActive: {
+			type: Boolean,
+			default: false,
 		},
 		role: {
 			type: String,
@@ -52,16 +52,20 @@ const UserSchema = new Schema(
 			default: "user",
 
 		},
-		activated : {
-			type : Boolean,
-			default  : false,
+		activated: {
+			type: Boolean,
+			default: false,
 		},
-		profileImage : {
-			type : String,
+		profileImage: {
+			type: String,
 		},
 		blocked: {
 			type: Boolean,
 			default: false
+		},
+		accLimit: {
+			type: String,
+			enum: ['2x', '5x'],
 		}
 	},
 	{
