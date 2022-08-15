@@ -100,6 +100,10 @@ const userLogin = async (req, res, next) => {
 			return res
 				.status(400)
 				.json({success: false, msg: "Pleasee activate your account!"});
+		}else if(user.blocked){
+			return res
+				.status(400)
+				.json({success: false, msg: "Your account suspended contact support."});
 		}
 		const isMatch = await bcrypt.compare(password, user.password);
 		if (!isMatch) {
@@ -181,7 +185,7 @@ const verifyToken = async (req, res, next) => {
 		if (!tokenUser) {
 			return res
 				.status(404)
-				.json({success: false, msg: "Invalid Verify Code!"});
+				.json({success: false, msg: "Invalid verification code."});
 		}
 		const user = await getUser({_id: tokenUser.userId}).select(
 			"-password"
@@ -252,6 +256,9 @@ const getMe = async (req, res, next) => {
 	try {
 		const {id} = req.user ;
 		const user = await getUser({_id: id}).select('-password -role')
+		if(user.blocked){
+			return res.clearCookie("token").status(400).json({success: false, msg: "Account temporarily suspended!"});
+		}
 		res.status(200).json({success: true , user });
 	} catch (err) {
         console.log("🚀 ~ file: auth.js ~ line 354 ~ getMe ~ err", err)
