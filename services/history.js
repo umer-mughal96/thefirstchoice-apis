@@ -4,4 +4,9 @@ const createReceipt = async (receiptObject) => {
   return History.create(receiptObject);
 }
 
-module.exports = { createReceipt};
+const allUserHistories = (query,pagination) => {
+	return History.find(query , {} , pagination);
+  }
+  
+
+module.exports = { createReceipt,allUserHistories};

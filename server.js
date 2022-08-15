@@ -16,6 +16,8 @@ const fundRoute = require('./routes/fund');
 const membershipRoute = require('./routes/membership')
 const accountRoute = require('./routes/account')
 const adminRoute = require('./routes/admin');
+const historyRoute = require('./routes/history');
+
 
 
 
@@ -51,6 +53,7 @@ app.use('/api/v1/fund', fundRoute)
 app.use('/api/v1/membership', membershipRoute)
 app.use('/api/v1/account', accountRoute)
 app.use('/api/v1/admin', adminRoute)
+app.use('/api/v1/history', historyRoute)
 
 
 
