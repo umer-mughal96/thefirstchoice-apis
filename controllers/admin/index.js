@@ -127,7 +127,7 @@ const getAllUsersFunds = async (req, res, next) => {
 		const limitSkip = {
 			limit: +limit, skip: +skip
 		}
-
+		
 		const allFunds = await allUserFunds(query, limitSkip);
 		const allFundsLength = await allUserFunds(query);
 		let pageLimit;

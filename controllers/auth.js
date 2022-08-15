@@ -117,7 +117,7 @@ const userLogin = async (req, res, next) => {
 
 		const token = await generateToken(payload);
 		const loginUser = await getUser({email: user.email}).select("-password");        //  sameSite: 'None' for productionnonly
-		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000 ,sameSite: 'None' }).status(200).json({success: true, activated: loginUser.activated , blocked : loginUser.blocked});
+		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000 }).status(200).json({success: true, activated: loginUser.activated , blocked : loginUser.blocked});
 	} catch (err) {
 		res.status(500).json({success: false, error: err.message});
 	}
@@ -211,116 +211,19 @@ const verifyToken = async (req, res, next) => {
 	}
 };
 
-const userGoogleLogin = async (req, res, next) => {
-	try {
-		const {tokenId} = req.body;
-		const response = await client.verifyIdToken({
-			idToken: tokenId,
-			audience:
-				"577210671376-f8jma6jbeh2ise31rgp23jv42hfmbpgg.apps.googleusercontent.com",
-		});
-		const {email_verified, name, email} = response.payload;
-		if (email_verified) {
-			let user = await User.findOne({email}).select("-password");
-			if (user) {
-				const payload = {
-					user: {
-						id: user.id,
-						email: user.email,
-						role: user.role,
-					},
-				};
-
-				const token = await generateToken(payload);
-				return res.cookie('token', token, {expires: dayjs().add(1, "days").toDate(), httpOnly: true}).status(200).json({success: true, loginUser: user});
-			} else {
-				const password = name + process.env.JWT_SECRET;
-				let newUser = new User({
-					email,
-					password,
-					role: "user",
-				});
-				const salt = await bcrypt.genSalt(10);
-				newUser.password = await bcrypt.hash(password, salt);
-
-				await newUser.save();
-				const payload = {
-					user: {
-						id: newUser.id,
-						email: newUser.email,
-						role: newUser.role,
-					},
-				};
-				const token = await generateToken(payload);
-				return res.cookie('token', token, {expires: dayjs().add(1, "days").toDate(), httpOnly: true}).status(200).json({success: true, loginUser});
-			}
-		} else {
-			return res
-				.status(400)
-				.json({success: false, msg: "Something Wrong at Google"});
-		}
-	} catch (err) {
-		res.status(500).json({success: false, error: err.message});
-	}
-};
-
-const userFacebookLogin = async (req, res, next) => {
-	try {
-		const {name, email} = req.body;
-		if (email) {
-			let user = await User.findOne({email}).select("-password");
-			if (user) {
-				const payload = {
-					user: {
-						id: user.id,
-						email: user.email,
-						role: user.role,
-					},
-				};
-
-				const token = await generateToken(payload);
-				return res.cookie('token', token, {expires: dayjs().add(1, "days").toDate(), httpOnly: true}).status(200).json({success: true, loginUser: user});
-			} else {
-				const password = name + process.env.JWT_SECRET;
-				let newUser = new User({
-					email,
-					password,
-					role: "user",
-				});
-				const salt = await bcrypt.genSalt(10);
-				newUser.password = await bcrypt.hash(password, salt);
-
-				await newUser.save();
-				const payload = {
-					user: {
-						id: newUser.id,
-						name: newUser.name,
-						email: newUser.email,
-						role: newUser.role,
-					},
-				};
-				const token = await generateToken(payload);
-				return res.cookie('token', token, {expires: dayjs().add(1, "days").toDate(), httpOnly: true}).status(200).json({success: true, loginUser: newUser});
-
-			}
-		} else {
-			return res
-				.status(400)
-				.json({success: false, msg: "Something Wrong at Facebook"});
-		}
-	} catch (err) {
-		res.status(500).json({success: false, error: err.message});
-	}
-};
 
 
 const activateAccount = async (req, res, next) => {
 	try {
 		const {token} = req.query;
+        console.log("🚀 ~ file: auth.js ~ line 320 ~ activateAccount ~ token", token)
 		if (!token) {
 			return res.status(400).json({success: false, msg: "Token expired !"});
 		}
 		const decoded = await jwt.decode(token, process.env.JWT_SECRET);
+		if(!decoded){
+			return res.status(400).json({success: false, msg: "Invalid Token !"});
+		}
 		const {user} = decoded;
 		let obj = {
 			activated: true
@@ -371,8 +274,6 @@ module.exports = {
 	userLogin,
 	forgotPassword,
 	verifyToken,
-	userGoogleLogin,
-	userFacebookLogin,
 	status,
 	logout,
 	activateAccount,

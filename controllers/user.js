@@ -6,16 +6,18 @@ const Account = require("../models/Account");
 const updateuserDetails = async (req, res, next) => {
 	try {
 		const {id} = req.user;
-		const {old_password, new_password} = req.body;
+		const {oldPassword, newPassword} = req.body;
 		const user = await getUser({_id: id});
-		const isMatch = await bcrypt.compare(old_password, user.password);
-		if (!isMatch) res.status(404).json({success: true, msg: "Wrong password"})
-		if (old_password && new_password) {
+
+		if (oldPassword && newPassword) {
+			const isMatch = await bcrypt.compare(oldPassword, user.password);
+			if (!isMatch) res.status(404).json({success: true, msg: "Invalid Credentials!"})
 			const salt = await bcrypt.genSalt(10);
-			let newHashedPassword = await bcrypt.hash(new_password, salt);
+			let newHashedPassword = await bcrypt.hash(newPassword, salt);
 			await updateUser(id, {password: newHashedPassword})
-			res.status(200).json({success: true, msg: "User Updated Successfully"});
+			return res.status(200).json({success: true, msg: "User Updated Successfully"});
 		}
+
 		await updateUser(id, req.body)
 		res.status(200).json({success: true, msg: "User Updated Successfully"});
 	} catch (err) {
@@ -28,13 +30,13 @@ const updateuserDetails = async (req, res, next) => {
 const getAllUsers = async (req, res, next) => {
 	try {
 		const {limit, skip, activated, username} = req.query;
-        console.log("🚀 ~ file: user.js ~ line 31 ~ getAllUsers ~ activated", activated)
+		console.log("🚀 ~ file: user.js ~ line 31 ~ getAllUsers ~ activated", activated)
 
 		var query = {};
 		if (activated || !activated && activated != undefined) {
 			query["activated"] = activated
 		}
-	
+
 		if (username) {
 			query["username"] = {
 				"$regex": username, "$options": "i"

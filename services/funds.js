@@ -1,7 +1,7 @@
 const Fund = require("../models/Fund");
 
 const allUserFunds = (query, pagination) => {
-	return Fund.find(query, {}, pagination).populate('userId','username')
+	return Fund.find(query, {}, pagination)
 };
 
 module.exports = {
