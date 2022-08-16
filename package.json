@@ -33,6 +33,7 @@
     "nodemailer-express-handlebars": "^5.0.0",
     "nodemailer-smtp-transport": "^2.7.4",
     "randomstring": "^1.2.2",
+    "shortid": "^2.2.16",
     "socket.io": "^4.5.1",
     "uuid": "^8.3.2"
   },

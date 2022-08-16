@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
+const shortid = require('shortid');
 
 const FundSchema = new Schema(
 	{
@@ -8,35 +9,41 @@ const FundSchema = new Schema(
 			required: true,
 			ref: "User",
 		},
-		token : {
-			type : String,
-			enum : ['trc20'],
-			required : true,
-			default : 'trc20'
+		token: {
+			type: String,
+			enum: ['trc20'],
+			required: true,
+			default: 'trc20'
 		},
-		amount : {
-			type : Number,
-			required : true
+		amount: {
+			type: Number,
+			required: true
 		},
-		
-		transactionId : {
-			type : String,
-			required : true
+
+		transactionId: {
+			type: String,
+			required: true
 		},
-		network : {
-			type : String,
-			default : "Tron"
+		network: {
+			type: String,
+			default: "Tron"
 		},
-		status : {
-			type : String,
-			enum : ['pending' , 'approved' , 'cancelled'],
-			default : 'pending'
+		status: {
+			type: String,
+			enum: ['pending', 'approved', 'cancelled'],
+			default: 'pending'
 		},
-		
+		serialNumber: {
+			type: String,
+			required: true,
+			default: () => shortid.generate()
+		}
 	},
 	{
 		timestamps: true,
 	}
 );
+
+
 
 module.exports = mongoose.model("fund", FundSchema);

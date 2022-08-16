@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
+const shortid = require('shortid');
 
 const HistorySchema = new Schema(
 	{
@@ -27,7 +28,11 @@ const HistorySchema = new Schema(
 			required: true,
 			ref: "User",
 		},
-
+		serialNumber: {
+			type: String,
+			required: true,
+			default: () => shortid.generate()
+		}
 	},
 	{
 		timestamps: true,
