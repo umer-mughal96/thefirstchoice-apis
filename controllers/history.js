@@ -4,7 +4,6 @@ const {allUserHistories} = require("../services/history");
 const getUserAllHistorties = async (req, res, next) => {
 	try {
 		const {id} = req.user;
-		// const allFunds = await Fund.find({userId: id});
 		const {limit, skip} = req.query;
 
 		var query = {};

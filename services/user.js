@@ -5,6 +5,8 @@ const getUser = (obj) => {
 	return User.findOne(obj);
 };
 
+const getMuitipleUsers = (object) => User.find(object).select('username fullName createdAt phoneNumber') 
+
 const getAllConditionalUsers = (condition) => {
 	return User.find(condition).select("-password");
 };
@@ -34,5 +36,6 @@ module.exports = {
 	updateUser,
 	deleteUser,
 	getPackagesDetail,
-	getCompanyAccount
+	getCompanyAccount,
+	getMuitipleUsers
 };

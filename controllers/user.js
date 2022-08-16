@@ -2,6 +2,7 @@ const {updateUser, getUser} = require("../services/user");
 const bcrypt = require("bcrypt");
 const userServices = require('../services/user');
 const Account = require("../models/Account");
+const User = require("../models/User");
 
 const updateuserDetails = async (req, res, next) => {
 	try {
@@ -97,9 +98,86 @@ const getUserAccountDetails = async (req, res, next) => {
 	}
 };
 
+
+const getMyReferrals = async (req, res, next) => {
+	try {
+		const {id} = req.user;
+		const user = await User.findOne({_id: id});
+		let direct = [];
+		let lv1 = [];
+		let lv2 = [];
+		let lv3 = [];
+		let lv4 = [];
+		let lv5 = [];
+		let lv6 = [];
+		let lv7 = [];
+		let lv8 = [];
+		let lv9 = [];
+
+		const allDirectReferrals = await userServices.getMuitipleUsers({referralUsername: user.username});
+		if (allDirectReferrals.length > 0) {
+			direct = [...direct, ...allDirectReferrals]
+			for (let i = 0; i < direct.length; i++) {
+				const lv1Users = await userServices.getMuitipleUsers({referralUsername: direct[i].username})
+				console.log("🚀 ~ file: user.js ~ line 123 ~ getMyReferrals ~ lv1Users", direct[i].username, lv1Users)
+				lv1 = [...lv1, ...lv1Users]
+			}
+			for (let i = 0; i < lv1.length; i++) {
+				const lv2Users = await userServices.getMuitipleUsers({referralUsername: lv1[i].username})
+				lv2 = [...lv2, ...lv2Users]
+			}
+			for (let i = 0; i < lv2.length; i++) {
+				const l3Users = await userServices.getMuitipleUsers({referralUsername: lv2[i].username})
+				lv3 = [...lv3, ...l3Users]
+			}
+			for (let i = 0; i < lv3.length; i++) {
+				const l4Users = await userServices.getMuitipleUsers({referralUsername: lv3[i].username})
+				lv4 = [...lv4, ...l4Users]
+			}
+			for (let i = 0; i < lv4.length; i++) {
+				const l5Users = await userServices.getMuitipleUsers({referralUsername: lv4[i].username})
+				lv5 = [...lv5, ...l5Users]
+			}
+			for (let i = 0; i < lv5.length; i++) {
+				const l6Users = await userServices.getMuitipleUsers({referralUsername: lv5[i].username})
+				lv6 = [...lv6, ...l6Users]
+			}
+			for (let i = 0; i < lv6.length; i++) {
+				const l7Users = await userServices.getMuitipleUsers({referralUsername: lv6[i].username})
+				lv7 = [...lv7, ...l7Users]
+			}
+			for (let i = 0; i < lv7.length; i++) {
+				const l8Users = await userServices.getMuitipleUsers({referralUsername: lv7[i].username})
+				lv8 = [...lv8, ...l8Users]
+			}
+			for (let i = 0; i < lv8.length; i++) {
+				const l9Users = await userServices.getMuitipleUsers({referralUsername: lv8[i].username})
+				lv9 = [...lv9, ...l9Users]
+			}
+		}
+		const referrals = {
+			direct,
+			lv1,
+			lv2,
+			lv3,
+			lv4,
+			lv5,
+			lv6,
+			lv7,
+			lv8,
+			lv9
+		}
+		res.status(200).json({success: true, referrals});
+	} catch (err) {
+		console.log(err)
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
 module.exports = {
 	updateuserDetails,
 	getAllUsers,
 	uploadProfileImage,
-	getUserAccountDetails
+	getUserAccountDetails,
+	getMyReferrals
 };

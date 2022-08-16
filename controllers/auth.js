@@ -70,7 +70,7 @@ const registerUser = async (req, res, next) => {
 
 		}
 		const token = await generateToken(payload)
-		await sendEmailToUser(user, `http://localhost:3000/#/activate?token=${token}`, 'verification');
+		await sendEmailToUser(user, `${process.env.REACT_APP_DOMAIN}/activate?token=${token}`, 'verification');
 		res.status(201).json({success: true, msg: "Successfully Registered!"});
 
 
@@ -121,7 +121,7 @@ const userLogin = async (req, res, next) => {
 
 		const token = await generateToken(payload);
 		const loginUser = await getUser({email: user.email}).select("-password");        //  sameSite: 'None' for productionnonly
-		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000 , sameSite: 'None' }).status(200).json({success: true, activated: loginUser.activated , blocked : loginUser.blocked});
+		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000  }).status(200).json({success: true, activated: loginUser.activated , blocked : loginUser.blocked});
 	} catch (err) {
 		res.status(500).json({success: false, error: err.message});
 	}
