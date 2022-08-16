@@ -69,6 +69,10 @@ const UserSchema = new Schema(
 		},
 		wallet: {
 			type: String,
+		},
+		activeMembershipRef: {
+			type: mongoose.Schema.Types.ObjectId,
+			ref: "membership",
 		}
 	},
 	{

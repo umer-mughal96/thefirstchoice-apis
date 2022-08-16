@@ -119,7 +119,6 @@ const getMyReferrals = async (req, res, next) => {
 			direct = [...direct, ...allDirectReferrals]
 			for (let i = 0; i < direct.length; i++) {
 				const lv1Users = await userServices.getMuitipleUsers({referralUsername: direct[i].username})
-				console.log("🚀 ~ file: user.js ~ line 123 ~ getMyReferrals ~ lv1Users", direct[i].username, lv1Users)
 				lv1 = [...lv1, ...lv1Users]
 			}
 			for (let i = 0; i < lv1.length; i++) {
@@ -167,7 +166,10 @@ const getMyReferrals = async (req, res, next) => {
 			lv8,
 			lv9
 		}
-		res.status(200).json({success: true, referrals});
+		let directReferrals = direct.length
+		let indirectReferrals = lv1.length + lv2.length + lv3.length + lv4.length + lv5.length + lv6.length + lv7.length + lv8.length + lv9.length
+
+		res.status(200).json({success: true, referrals, directReferrals,indirectReferrals});
 	} catch (err) {
 		console.log(err)
 		res.status(500).json({success: false, error: err.message});

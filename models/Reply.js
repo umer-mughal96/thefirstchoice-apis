@@ -3,9 +3,8 @@ const Schema = mongoose.Schema;
 
 const ReplySchema = new Schema(
 	{
-
 		ticketNumber: {
-			type: Number,
+			type: String,
 			required: true
 		},
 		text: {

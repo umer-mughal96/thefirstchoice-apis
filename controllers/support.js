@@ -2,6 +2,7 @@
 const Fund = require("../models/Fund");
 const random = require('randomstring');
 const Support = require("../models/Support");
+const Reply = require("../models/Reply");
 
 const createSupportTicket = async (req, res, next) => {
 	try {
@@ -56,9 +57,26 @@ const getAllTickets = async (req, res, next) => {
 };
 
 
+const replyTicket = async (req, res, next) => {
+	try {
+		const {id} = req.user;
+		const {ticketNumber ,text} = req.body;
+		if(!ticketNumber|| !text) {
+			return res.status(400).json({success : false , msg : "Required Params!"})
+		}
+		await Reply.create(req.body)
+		res.status(201).json({success: true, msg: "Reply sent!"});
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+
 
 
 module.exports = {
 	createSupportTicket,
-	getAllTickets
+	getAllTickets,
+	replyTicket
 };

@@ -1,0 +1,73 @@
+
+const Fund = require("../models/Fund");
+const random = require('randomstring');
+const Support = require("../models/Support");
+const Reply = require("../models/Reply");
+const Withdraw = require("../models/Withdraw");
+
+const createWithdraw = async (req, res, next) => {
+	try {
+		const {id} = req.user;
+		const {amount} = req.body;
+		req.body.userId = id;
+		if (!amount) {
+			return res.status(400).json({success: false, msg: "Required Params!"})
+		}
+		await Withdraw.create(req.body)
+		res.status(201).json({success: true, msg: "Withdraw created!"});
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+
+const getAllWithdraws = async (req, res, next) => {
+	try {
+		const {id} = req.user;
+		// const allFunds = await Fund.find({userId: id});
+		const {limit, skip} = req.query;
+
+		var query = {};
+		const limitSkip = {
+			limit: +limit, skip: +skip
+		}
+		query = {
+			userId: id
+		}
+		const allWithdraws = await Withdraw.find(query, {}, limitSkip)
+		const allWithdrawsLength = await Withdraw.find(query);
+		let pageLimit;
+		let pageNumber;
+
+		if (limit) {
+			pageLimit = +limit;
+		}
+
+		if (skip) {
+			pageNumber = skip / limit;
+		}
+
+		const pagination = {
+			total: allWithdrawsLength.length,
+			pageLimit,
+			pageNumber
+		};
+		res.status(200).json({success: true, withdraws: allWithdraws, pagination});
+
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+
+
+
+
+
+
+module.exports = {
+	createWithdraw,
+	getAllWithdraws,
+};

@@ -9,24 +9,28 @@ const SupportSchema = new Schema(
 			required: true,
 			ref: "User",
 		},
-		question : {
-			type : String,
-			required : true
+		question: {
+			type: String,
+			required: true
 		},
-		subject : {
-			type : String,
-			required : true
+		subject: {
+			type: String,
+			required: true
 		},
-		message : {
-			type : String,
-			required : true
+		message: {
+			type: String,
+			required: true
 		},
-		ticketNumber : {
+		ticketNumber: {
 			type: String,
 			required: true,
 			default: () => shortid.generate()
 		},
-
+		status: {
+			type: String,
+			enum: ['pending', 'approved', 'cancelled'],
+			default: 'pending'
+		},
 	},
 	{
 		timestamps: true,

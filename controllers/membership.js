@@ -285,11 +285,12 @@ const userBuyMembership = async (req, res, next) => {
 
 					existingUser.membershipId = membershipId;
 					existingUser.isMembershipActive = false;
-					await existingUser.save();
 					const accountDetailss = await Account.findOne({userId: id});
 					accountDetailss.totalDeposit -= packageAmount;
 					await accountDetailss.save();
-					await Membership.create(currenntPackgaeDetails);
+					const mem= await Membership.create(currenntPackgaeDetails);
+					existingUser.activeMembershipRef = mem._id;
+					await existingUser.save();
 					const receipt = {
 						from: process.env.COMPANY_ACC_ID,
 						to: user._id,
