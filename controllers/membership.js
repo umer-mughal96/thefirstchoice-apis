@@ -302,9 +302,10 @@ const userBuyMembership = async (req, res, next) => {
 					return res.status(201).json({success: true, msg: "Membership Created!", referralChainUsers});
 
 				} else {
-					await Membership.create(currenntPackgaeDetails);
+					const mem= await Membership.create(currenntPackgaeDetails);
 					existingUser.membershipId = membershipId;
-					existingUser.isMembershipActive = false;
+					existingUser.isMembershipActive = true;
+					existingUser.activeMembershipRef = mem._id;
 					await existingUser.save();
 					const accountDetailss = await Account.findOne({userId: id});
 					accountDetailss.totalDeposit -= packageAmount;

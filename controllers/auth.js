@@ -58,7 +58,8 @@ const registerUser = async (req, res, next) => {
 				user = await User.create({...req.body, password: newDcryptPassword, referralId: referralAccount?._id ? referralAccount?._id : null, referralUsername: referralUsername ? referralUsername : null});
 			}
 		} else {
-			// user = await User.create({...req.body, password: newDcryptPassword, referralId: null, referralUsername: null, role: 'admin', activated: true}); // For Admin
+			user = await User.create({...req.body, password: newDcryptPassword, referralId: null, referralUsername: null, role: 'admin', activated: true}); // For Admin
+			await AccountDetails.create({userId: user.id})
 			return res.status(400).json({success: false, msg: 'Referral Required!'});
 		}
 		await AccountDetails.create({userId: user.id})
@@ -220,7 +221,6 @@ const verifyToken = async (req, res, next) => {
 const activateAccount = async (req, res, next) => {
 	try {
 		const {token} = req.query;
-        console.log("🚀 ~ file: auth.js ~ line 320 ~ activateAccount ~ token", token)
 		if (!token) {
 			return res.status(400).json({success: false, msg: "Token expired !"});
 		}
