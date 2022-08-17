@@ -9,8 +9,8 @@ const addFunds = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		req.body.userId = id;
-		await Fund.create(req.body)
-		res.status(201).json({success: true, msg: "Fund added!"});
+		const fund = await Fund.create(req.body)
+		res.status(201).json({success: true, msg: "Fund added!" , fund});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
 		res.status(500).json({success: false, error: err.message});

@@ -3,6 +3,7 @@ const bcrypt = require("bcrypt");
 const userServices = require('../services/user');
 const Account = require("../models/Account");
 const User = require("../models/User");
+const {calculateValues} = require("../utils/users");
 
 const updateuserDetails = async (req, res, next) => {
 	try {
@@ -91,6 +92,9 @@ const getUserAccountDetails = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		const account = await Account.findOne({userId: id})
+		const funds = await Fund.find({userId : id , status : 'pending'})
+		const pendigWithDraw  = calculateValues(funds);
+		account.pendigWithDraw = pendigWithDraw;
 		res.status(200).json({success: true, account});
 	} catch (err) {
 		console.log(err)

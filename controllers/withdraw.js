@@ -13,8 +13,8 @@ const createWithdraw = async (req, res, next) => {
 		if (!amount) {
 			return res.status(400).json({success: false, msg: "Required Params!"})
 		}
-		await Withdraw.create(req.body)
-		res.status(201).json({success: true, msg: "Withdraw created!"});
+		const withdraw = await Withdraw.create(req.body)
+		res.status(201).json({success: true, msg: "Withdraw created!",withdraw});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
 		res.status(500).json({success: false, error: err.message});

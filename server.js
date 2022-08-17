@@ -36,7 +36,7 @@ app.use(morgan("dev"));
 app.use(helmet())
 app.use(cookie())
 app.use(cors({
-	origin: ['http://localhost:3000', 'www.thefirstchoice.org','https://thefirstchoice.org','https://admin.thefirstchoice.org'],
+	origin: ['http://localhost:3000', 'https://www.thefirstchoice.org','https://thefirstchoice.org','https://admin.thefirstchoice.org'],
 	credentials: true,
 }));
 app.use(express.json({extended: false}));

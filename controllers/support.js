@@ -8,8 +8,8 @@ const createSupportTicket = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		req.body.userId = id;
-		await Support.create(req.body)
-		res.status(201).json({success: true, msg: "Ticket created!"});
+		const ticket  =await Support.create(req.body)
+		res.status(201).json({success: true, msg: "Ticket created!",ticket});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
 		res.status(500).json({success: false, error: err.message});

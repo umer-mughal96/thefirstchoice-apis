@@ -26,7 +26,11 @@ const WithdrawSchema = new Schema(
 			type: String,
 			default: null
 		},
-
+		serialNumber: {
+			type: String,
+			required: true,
+			default: () => shortid.generate()
+		}
 	},
 	{
 		timestamps: true,
