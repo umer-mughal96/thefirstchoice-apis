@@ -5,7 +5,7 @@ const getUser = (obj) => {
 	return User.findOne(obj);
 };
 
-const getMuitipleUsers = (object) => User.find(object).select('username fullName createdAt phoneNumber') 
+const getMuitipleUsers = (object) => User.find(object).select('username fullName createdAt phoneNumber').populate('activeMembershipRef')
 
 const getAllConditionalUsers = (condition) => {
 	return User.find(condition).select("-password");

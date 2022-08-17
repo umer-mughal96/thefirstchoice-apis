@@ -11,9 +11,14 @@ const getUserAllHistorties = async (req, res, next) => {
 			limit: +limit, skip: +skip
 		}
 		query = {
-			userId: id
+			userId: id,
+			'receiptType': { $in: [
+				'direct',
+				'indirect'
+			]
 		}
-		const allHistories = await allUserHistories(query, limitSkip).populate('userId' , 'username')
+	}
+		const allHistories = await allUserHistories(query, limitSkip).populate('from' , 'username')
 		const allHisLength = await allUserHistories(query);
 		let pageLimit;
 		let pageNumber;

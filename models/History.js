@@ -32,6 +32,9 @@ const HistorySchema = new Schema(
 			type: String,
 			required: true,
 			default: () => shortid.generate()
+		},
+		level : {
+			type : Number,
 		}
 	},
 	{

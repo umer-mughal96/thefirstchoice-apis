@@ -128,7 +128,8 @@ const userBuyMembership = async (req, res, next) => {
 								to: getLevel1ReferralUser._id,
 								receiptType: 'indirect',
 								userId: getLevel1ReferralUser._id,
-								amount: (percentageAmount['1'] / 100) * packageAmount
+								amount: (percentageAmount['1'] / 100) * packageAmount,
+								level: 1
 							}
 
 							const recept = await generateReceipt(receipt);
@@ -146,7 +147,8 @@ const userBuyMembership = async (req, res, next) => {
 									to: getLevel2ReferralUser._id,
 									receiptType: 'indirect',
 									userId: getLevel2ReferralUser._id,
-									amount: (percentageAmount['2'] / 100) * packageAmount
+									amount: (percentageAmount['2'] / 100) * packageAmount,
+									level: 2
 								}
 
 								const recept = await generateReceipt(receipt);
@@ -163,7 +165,8 @@ const userBuyMembership = async (req, res, next) => {
 										to: getLevel3ReferralUser._id,
 										receiptType: 'indirect',
 										userId: getLevel3ReferralUser._id,
-										amount: (percentageAmount['3'] / 100) * packageAmount
+										amount: (percentageAmount['3'] / 100) * packageAmount,
+										level: 3
 									}
 
 									const recept = await generateReceipt(receipt);
@@ -180,7 +183,8 @@ const userBuyMembership = async (req, res, next) => {
 											to: getLevel4ReferralUser._id,
 											receiptType: 'indirect',
 											userId: getLevel4ReferralUser._id,
-											amount: (percentageAmount['4'] / 100) * packageAmount
+											amount: (percentageAmount['4'] / 100) * packageAmount,
+											level: 4
 										}
 
 										const recept = await generateReceipt(receipt);
@@ -197,7 +201,8 @@ const userBuyMembership = async (req, res, next) => {
 												to: getLevel5ReferralUser._id,
 												receiptType: 'indirect',
 												userId: getLevel5ReferralUser._id,
-												amount: (percentageAmount['5'] / 100) * packageAmount
+												amount: (percentageAmount['5'] / 100) * packageAmount,
+												level: 5
 											}
 
 											const recept = await generateReceipt(receipt);
@@ -214,7 +219,8 @@ const userBuyMembership = async (req, res, next) => {
 													to: getLevel6ReferralUser._id,
 													receiptType: 'indirect',
 													userId: getLevel6ReferralUser._id,
-													amount: (percentageAmount['6'] / 100) * packageAmount
+													amount: (percentageAmount['6'] / 100) * packageAmount,
+													level: 6
 												}
 
 												const recept = await generateReceipt(receipt);
@@ -231,7 +237,8 @@ const userBuyMembership = async (req, res, next) => {
 														to: getLevel7ReferralUser._id,
 														receiptType: 'indirect',
 														userId: getLevel7ReferralUser._id,
-														amount: (percentageAmount['7'] / 100) * packageAmount
+														amount: (percentageAmount['7'] / 100) * packageAmount,
+														level: 7
 													}
 
 													const recept = await generateReceipt(receipt);
@@ -248,7 +255,8 @@ const userBuyMembership = async (req, res, next) => {
 															to: getLevel8ReferralUser._id,
 															receiptType: 'indirect',
 															userId: getLevel8ReferralUser._id,
-															amount: (percentageAmount['8'] / 100) * packageAmount
+															amount: (percentageAmount['8'] / 100) * packageAmount,
+															level: 8
 														}
 
 														const recept = await generateReceipt(receipt);
@@ -265,7 +273,8 @@ const userBuyMembership = async (req, res, next) => {
 																to: getLevel9ReferralUser._id,
 																receiptType: 'indirect',
 																userId: getLevel9ReferralUser._id,
-																amount: (percentageAmount['9'] / 100) * packageAmount
+																amount: (percentageAmount['9'] / 100) * packageAmount,
+																level: 9
 															}
 
 															const recept = await generateReceipt(receipt);
@@ -283,7 +292,7 @@ const userBuyMembership = async (req, res, next) => {
 					currenntPackgaeDetails.userId = id;
 					currenntPackgaeDetails.isPaid = true;
 					existingUser.membershipId = membershipId;
-					existingUser.isMembershipActive = false;
+					existingUser.isMembershipActive = true;
 					const accountDetailss = await Account.findOne({userId: id});
 					accountDetailss.totalDeposit -= packageAmount;
 					await accountDetailss.save();

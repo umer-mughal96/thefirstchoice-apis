@@ -10,6 +10,7 @@ const generateReceipt = async ({from, to, receiptType, amount, userId}) => {
 			receiptType,
 			userId,
 			amount,
+			level
 		}
 		const toAccount = await Account.findOne({userId : to});
 		toAccount.referralEarning += amount;
