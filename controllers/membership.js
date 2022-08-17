@@ -53,8 +53,6 @@ const userBuyMembership = async (req, res, next) => {
 		if (!currenntPackgaeDetails) {
 			return res.status(400).json({success: true, msg: "Package details are incorrect"})
 		}
-		currenntPackgaeDetails.userId = id;
-		currenntPackgaeDetails.isPaid = true;
 		currenntPackgaeDetails.expiry = addDays(new Date(), 365);
 
 		const userMemberships = await Membership.find({userId: id});
@@ -282,7 +280,8 @@ const userBuyMembership = async (req, res, next) => {
 						}
 
 					}
-
+					currenntPackgaeDetails.userId = id;
+					currenntPackgaeDetails.isPaid = true;
 					existingUser.membershipId = membershipId;
 					existingUser.isMembershipActive = false;
 					const accountDetailss = await Account.findOne({userId: id});
@@ -302,6 +301,8 @@ const userBuyMembership = async (req, res, next) => {
 					return res.status(201).json({success: true, msg: "Membership Created!", referralChainUsers});
 
 				} else {
+					currenntPackgaeDetails.userId = id;
+					currenntPackgaeDetails.isPaid = true;
 					const mem= await Membership.create(currenntPackgaeDetails);
 					existingUser.membershipId = membershipId;
 					existingUser.isMembershipActive = true;
