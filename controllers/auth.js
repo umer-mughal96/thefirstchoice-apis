@@ -101,7 +101,7 @@ const userLogin = async (req, res, next) => {
 			return res
 				.status(400)
 				.json({success: false, msg: "Pleasee activate your account!"});
-		}else if(user.blocked){
+		} else if (user.blocked) {
 			return res
 				.status(400)
 				.json({success: false, msg: "Your account suspended contact support."});
@@ -122,9 +122,9 @@ const userLogin = async (req, res, next) => {
 
 		const token = await generateToken(payload);
 		const loginUser = await getUser({email: user.email}).select("-password");        //  sameSite: 'None' for productionnonly
-		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000 , sameSite: 'None'}).status(200).json({success: true, activated: loginUser.activated , blocked : loginUser.blocked});
+		return res.cookie('token', token, {httpOnly: true, secure: process.env.NODE_ENV == 'development' ? false : true, maxAge: 86400000, sameSite: 'None'}).status(200).json({success: true, activated: loginUser.activated, blocked: loginUser.blocked});
 	} catch (err) {
-        console.log("🚀 ~ file: auth.js ~ line 127 ~ userLogin ~ err", err)
+		console.log("🚀 ~ file: auth.js ~ line 127 ~ userLogin ~ err", err)
 		res.status(500).json({success: false, error: err.message});
 	}
 };
@@ -226,7 +226,7 @@ const activateAccount = async (req, res, next) => {
 			return res.status(400).json({success: false, msg: "Token expired !"});
 		}
 		const decoded = await jwt.decode(token, process.env.JWT_SECRET);
-		if(!decoded){
+		if (!decoded) {
 			return res.status(400).json({success: false, msg: "Invalid Token !"});
 		}
 		const {user} = decoded;
@@ -255,14 +255,14 @@ const status = async (req, res, next) => {
 
 const getMe = async (req, res, next) => {
 	try {
-		const {id} = req.user ;
-		const user = await getUser({_id: id}).select('-password -role')
-		if(user?.blocked || !user){
+		const {id} = req.user;
+		const user = await getUser({_id: id}).select('-password -role').populate('activeMembershipRef', 'expiry')
+		if (user?.blocked || !user) {
 			return res.clearCookie("token").status(400).json({success: false, msg: "Account Suspended!"});
 		}
-		res.status(200).json({success: true , user });
+		res.status(200).json({success: true, user});
 	} catch (err) {
-        console.log("🚀 ~ file: auth.js ~ line 354 ~ getMe ~ err", err)
+		console.log("🚀 ~ file: auth.js ~ line 354 ~ getMe ~ err", err)
 		res.status(500).json({success: false, error: err.message});
 	}
 };

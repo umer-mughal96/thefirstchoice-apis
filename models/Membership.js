@@ -17,7 +17,6 @@ const MembershipSchema = new Schema(
 		},
 		isActive: {
 			type: Boolean,
-			default: false
 		},
 		packageAmount: {
 			type: Number,
@@ -37,6 +36,10 @@ const MembershipSchema = new Schema(
 		unlockLevels: {
 			type: Number,
 			required: true
+		},
+		roiStart : {
+			type : Boolean,
+			default : false
 		}
 	},
 	{

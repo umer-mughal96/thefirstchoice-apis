@@ -292,6 +292,7 @@ const userBuyMembership = async (req, res, next) => {
 					}
 					currenntPackgaeDetails.userId = id;
 					currenntPackgaeDetails.isPaid = true;
+					currenntPackgaeDetails.isActive = true;
 					existingUser.membershipId = membershipId;
 					existingUser.isMembershipActive = true;
 					const accountDetailss = await Account.findOne({userId: id});
@@ -314,6 +315,7 @@ const userBuyMembership = async (req, res, next) => {
 				} else {
 					currenntPackgaeDetails.userId = id;
 					currenntPackgaeDetails.isPaid = true;
+					currenntPackgaeDetails.isActive = true;
 					const mem= await Membership.create(currenntPackgaeDetails);
 					existingUser.membershipId = membershipId;
 					existingUser.isMembershipActive = true;

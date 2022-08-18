@@ -77,7 +77,7 @@ const uploadProfileImage = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		const obj = {
-			profileImage: `${process.env.SERVER_URL}/images/${req.file.filename}`
+			profileImage: `${process.env.SERVER_URL}/public/images/${req.file.filename}`
 		}
 
 		await userServices.updateUser(id, obj);

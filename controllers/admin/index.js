@@ -6,6 +6,7 @@ const userServices = require("../../services/user");
 const bcrypt = require("bcrypt");
 const Reply = require("../../models/Reply");
 const {allUserFunds} = require("../../services/funds");
+const Withdraw = require("../../models/Withdraw");
 
 const blockUser = async (req, res, next) => {
 	try {
@@ -13,15 +14,15 @@ const blockUser = async (req, res, next) => {
 		if (!userId) {
 			return res.status(400).json({success: false, msg: "User Id required"});
 		}
-		const user =await  userServices.getUser({_id: userId});
+		const user = await userServices.getUser({_id: userId});
 		if (!user) {
 			return res.status(400).json({success: false, msg: "Invalid User"});
 		}
 		user.blocked = true;
 		await user.save();
-		return res.status(200).json({success: true, msg : "Sucessfully blocked!"});
+		return res.status(200).json({success: true, msg: "Sucessfully blocked!"});
 	} catch (err) {
-        console.log("🚀 ~ file: index.js ~ line 25 ~ blockUser ~ err", err)
+		console.log("🚀 ~ file: index.js ~ line 25 ~ blockUser ~ err", err)
 		res.status(500).json({success: false, error: err.message});
 	}
 };
@@ -32,15 +33,15 @@ const unBlockUser = async (req, res, next) => {
 		if (!userId) {
 			return res.status(400).json({success: false, msg: "User Id required"});
 		}
-		const user =await userServices.getUser({_id: userId});
+		const user = await userServices.getUser({_id: userId});
 		if (!user) {
 			return res.status(400).json({success: false, msg: "Invalid User"});
 		}
 		user.blocked = false;
 		await user.save();
-		return res.status(200).json({success: true,  msg : "Sucessfully unblocked!"});
+		return res.status(200).json({success: true, msg: "Sucessfully unblocked!"});
 	} catch (err) {
-        console.log("🚀 ~ file: index.js ~ line 43 ~ unBlockUser ~ err", err)
+		console.log("🚀 ~ file: index.js ~ line 43 ~ unBlockUser ~ err", err)
 		res.status(500).json({success: false, error: err.message});
 	}
 };
@@ -67,7 +68,7 @@ const userEmailActivationBypass = async (req, res, next) => {
 const updateStatusOfFund = async (req, res, next) => {
 	try {
 		const {id, status} = req.body;
-		if(!id || !status){
+		if (!id || !status) {
 			return res.status(400).json({success: false, msg: "Params Required!"});
 		}
 		const fund = await Fund.findOne({_id: id});
@@ -75,10 +76,10 @@ const updateStatusOfFund = async (req, res, next) => {
 		const account = await Account.findOne({userId: fund.userId})
 		account.totalDeposit += fund.amount;
 		const receipt = {
-			from : process.env.COMPANY_ACC_ID,
+			from: process.env.COMPANY_ACC_ID,
 			to: fund.userId,
-			receiptType : 'fund-approved',
-			userId :fund.userId,
+			receiptType: 'fund-approved',
+			userId: fund.userId,
 			amount: fund.amount,
 		}
 		await History.create(receipt);
@@ -127,7 +128,7 @@ const getAllUsersFunds = async (req, res, next) => {
 		const limitSkip = {
 			limit: +limit, skip: +skip
 		}
-		
+
 		const allFunds = await allUserFunds(query, limitSkip);
 		const allFundsLength = await allUserFunds(query);
 		let pageLimit;
@@ -146,7 +147,7 @@ const getAllUsersFunds = async (req, res, next) => {
 			pageLimit,
 			pageNumber
 		};
-		res.status(200).json({success: true,pagination, funds: allFunds});
+		res.status(200).json({success: true, pagination, funds: allFunds});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
 		res.status(500).json({success: false, error: err.message});
@@ -187,6 +188,31 @@ const replyTicket = async (req, res, next) => {
 };
 
 
+const approveWithdraw = async (req, res, next) => {
+	try {
+		const {sn, status, reason, trxId} = req.body;
+		if (!sn || !status) {
+			return res.status(400).json({success: false, msg: 'Information Required!'});
+		}
+		if (status == 'cancelled' && reason) {
+			await Withdraw.findOneAndUpdate({_id: sn}, {$set: {status, reason: reason ? reason : '- - -'}}, {new: true});
+			return res.status(200).json({success: false, msg: 'Withdraw cancelled!'});
+		}
+		if (status == 'approved' && trxId) {
+
+			const withdraw = await Withdraw.findOneAndUpdate({_id: sn}, {$set: {status, reason: reason ? reason : '- - -', txId: trxId ? trxId : '- - -'}}, {new: true});
+			const account = await Account.findOne({userId: withdraw.userId})
+			account.pendingWithdraw -= withdraw.amount;
+			account.totalWithdraw += withdraw.amount;
+			await account.save()
+			return res.status(200).json({success: true, msg: 'Withdraw approved!'});
+		}
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
 
 const getUserAllDetail = async (req, res, next) => {
 	try {
@@ -195,8 +221,8 @@ const getUserAllDetail = async (req, res, next) => {
 			return res.status(400).json({success: false, msg: 'Information Required!'});
 		}
 		const user = await userServices.getUser({username});
-		const membership = await Membership.findOne({userId : user._id});
-		const account = await Account.findOne({userId : user._id});
+		const membership = await Membership.findOne({userId: user._id});
+		const account = await Account.findOne({userId: user._id});
 		const details = {
 			user,
 			membership,
@@ -222,5 +248,6 @@ module.exports = {
 	getAllUsersFunds,
 	changeUserPasswordManually,
 	replyTicket,
-	getUserAllDetail
+	getUserAllDetail,
+	approveWithdraw
 };
