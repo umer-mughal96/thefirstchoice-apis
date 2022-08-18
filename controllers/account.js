@@ -16,9 +16,9 @@ const getMyAccountDetails = async (req, res, next) => {
 		const membership = await Membership.findOne({userId: id, isActive: true, expired: false});
 		if (membership) {
 			account.pendingWithdraw = pendingWithdraw;
-			return res.status(200).json({success: true, account, membership});
+			return res.status(200).json({success: true, account, membership, totalWithdraws: withdraws.length});
 		} else {
-			return res.status(200).json({success: true, account});
+			return res.status(200).json({success: true, account, totalWithdraws: withdraws.length});
 		}
 
 	} catch (err) {
