@@ -56,6 +56,7 @@ const userBuyMembership = async (req, res, next) => {
 		currenntPackgaeDetails.expiry = addDays(new Date(), 365);
 
 		const userMemberships = await Membership.find({userId: id});
+        console.log("🚀 ~ file: membership.js ~ line 59 ~ userBuyMembership ~ userMemberships", userMemberships)
 		let isAnyMembershipUserHave = false;
 		userMemberships.find(membership => {
 			if (membership.isActive) {
@@ -71,7 +72,7 @@ const userBuyMembership = async (req, res, next) => {
 			const existingUser = await getUser({_id: id});
 
 			if (accountDetails.totalDeposit > currenntPackgaeDetails.packageAmount || accountDetails.totalDeposit == currenntPackgaeDetails.packageAmount) {
-
+				console.log("========================>Enterinng in referral machine" )
 				//Write Algo here if user have enouugh balance and right package and nothing pack active.
 				const referralChainUsers = {
 					directReferral: null,
@@ -112,7 +113,7 @@ const userBuyMembership = async (req, res, next) => {
 							userId: getMyDirectReferralUser._id,
 							amount: (percentageAmount['direct'] / 100) * packageAmount
 						}
-
+						console.log("==================> Direct Recorded")
 						const recept = await generateReceipt(receipt);
 					}
 					if (!getMyDirectReferralUser.referralId) {
@@ -306,6 +307,7 @@ const userBuyMembership = async (req, res, next) => {
 						userId: user._id,
 						amount: packageAmount
 					}
+					
 					await History.create(receipt);
 					return res.status(201).json({success: true, msg: "Membership Created!", referralChainUsers});
 

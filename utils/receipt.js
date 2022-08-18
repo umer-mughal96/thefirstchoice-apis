@@ -2,7 +2,7 @@ const Account = require("../models/Account");
 const History = require("../models/History");
 const {getCompanyAccount} = require("../services/user");
 
-const generateReceipt = async ({from, to, receiptType, amount, userId}) => {
+const generateReceipt = async ({from, to, receiptType, amount, userId , level}) => {
 	try {
 		const receipt = {
 			from,
