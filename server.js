@@ -56,11 +56,6 @@ app.use('/api/v1/history', historyRoute)
 app.use('/api/v1/withdraw', withdrawRoute)
 app.use('/api/v1/support', supportRoute)
 
-
-const nDate = new Date()
-
-console.log(nDate);
-
 const PORT = process.env.PORT || 8000;
 
 

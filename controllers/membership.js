@@ -56,7 +56,6 @@ const userBuyMembership = async (req, res, next) => {
 		currenntPackgaeDetails.expiry = addDays(new Date(), 365);
 
 		const userMemberships = await Membership.find({userId: id});
-        console.log("🚀 ~ file: membership.js ~ line 59 ~ userBuyMembership ~ userMemberships", userMemberships)
 		let isAnyMembershipUserHave = false;
 		userMemberships.find(membership => {
 			if (membership.isActive) {
@@ -72,8 +71,6 @@ const userBuyMembership = async (req, res, next) => {
 			const existingUser = await getUser({_id: id});
 
 			if (accountDetails.totalDeposit > currenntPackgaeDetails.packageAmount || accountDetails.totalDeposit == currenntPackgaeDetails.packageAmount) {
-				console.log("========================>Enterinng in referral machine" )
-				//Write Algo here if user have enouugh balance and right package and nothing pack active.
 				const referralChainUsers = {
 					directReferral: null,
 					level1: null,
@@ -113,7 +110,6 @@ const userBuyMembership = async (req, res, next) => {
 							userId: getMyDirectReferralUser._id,
 							amount: (percentageAmount['direct'] / 100) * packageAmount
 						}
-						console.log("==================> Direct Recorded")
 						const recept = await generateReceipt(receipt);
 					}
 					if (!getMyDirectReferralUser.referralId) {
@@ -298,7 +294,7 @@ const userBuyMembership = async (req, res, next) => {
 					const accountDetailss = await Account.findOne({userId: id});
 					accountDetailss.totalDeposit -= packageAmount;
 					await accountDetailss.save();
-					const mem= await Membership.create(currenntPackgaeDetails);
+					const mem = await Membership.create(currenntPackgaeDetails);
 					existingUser.activeMembershipRef = mem._id;
 					await existingUser.save();
 					const receipt = {
@@ -308,31 +304,31 @@ const userBuyMembership = async (req, res, next) => {
 						userId: user._id,
 						amount: packageAmount
 					}
-					
+
 					await History.create(receipt);
 					return res.status(201).json({success: true, msg: "Membership Created!", referralChainUsers});
 
 				} else {
-					currenntPackgaeDetails.userId = id;
-					currenntPackgaeDetails.isPaid = true;
-					currenntPackgaeDetails.isActive = true;
-					const mem= await Membership.create(currenntPackgaeDetails);
-					existingUser.membershipId = membershipId;
-					existingUser.isMembershipActive = true;
-					existingUser.activeMembershipRef = mem._id;
-					await existingUser.save();
-					const accountDetailss = await Account.findOne({userId: id});
-					accountDetailss.totalDeposit -= packageAmount;
-					await accountDetailss.save();
-					const receipt = {
-						from: process.env.COMPANY_ACC_ID,
-						to: user._id,
-						receiptType: 'package',
-						userId: user._id,
-						amount: packageAmount
-					}
-					await History.create(receipt);
-					return res.status(201).json({success: true, msg: "Membership Created without referral!"});
+					// currenntPackgaeDetails.userId = id;
+					// currenntPackgaeDetails.isPaid = true;
+					// currenntPackgaeDetails.isActive = true;
+					// const mem = await Membership.create(currenntPackgaeDetails);
+					// existingUser.membershipId = membershipId;
+					// existingUser.isMembershipActive = true;
+					// existingUser.activeMembershipRef = mem._id;
+					// await existingUser.save();
+					// const accountDetailss = await Account.findOne({userId: id});
+					// accountDetailss.totalDeposit -= packageAmount;
+					// await accountDetailss.save();
+					// const receipt = {
+					// 	from: process.env.COMPANY_ACC_ID,
+					// 	to: user._id,
+					// 	receiptType: 'package',
+					// 	userId: user._id,
+					// 	amount: packageAmount
+					// }
+					// await History.create(receipt);
+					return res.status(201).json({success: true, msg: 'Invalid User'});
 				}
 
 			} else {
@@ -340,7 +336,7 @@ const userBuyMembership = async (req, res, next) => {
 			}
 		}
 	} catch (err) {
-		console.log("🚀 ~ file: membership.js ~ line 45 ~ userBuyMembership ~ err", err)
+        console.log("🚀 ~ file: membership.js ~ line 339 ~ userBuyMembership ~ err", err)
 		res.status(500).json({success: false, error: err.message});
 	}
 };
