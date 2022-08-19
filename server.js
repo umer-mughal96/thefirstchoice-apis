@@ -8,6 +8,7 @@ const connectDB = require("./config/db");
 const cookie = require('cookie-parser')
 const helmet = require("helmet")
 const cron = require('node-cron')
+const path = require('path')
 
 
 const authRoute = require('./routes/auth')
@@ -25,30 +26,25 @@ const supportRoute = require('./routes/support');
 
 
 const socketActions = require('./utils/users');
-const Account = require("./models/Account");
-let currentDate = new Date('2022-08-07T11:50:30.425Z');
-
-const timestamp = currentDate.getTime();
-console.log(timestamp); // 👉️ 165839613182
 
 const app = express();
 app.use(morgan("dev"));
 app.use(helmet())
 app.use(cookie())
+
+app.use(express.json({extended: false}));
+dotenv.config({path: '.env' });
 app.use(cors({
-	origin: ['http://localhost:3000', 'https://www.thefirstchoice.org','https://thefirstchoice.org','https://admin.thefirstchoice.org'],
+	origin: [process.env.USER_REACT_APP_DOMAIN, process.env.ADMIN_REACT_APP_DOMAIN],
 	credentials: true,
 }));
-app.use(express.json({extended: false}));
-dotenv.config({path: ".env"});
 app.enable('trust proxy')
 connectDB();
 
 
+app.use(express.static(path.join(__dirname,'public')))
+app.use('/static',express.static('public'))
 
-app.use(express.static('public'));
-
-app.use('/images', express.static(__dirname + '/images'));
 
 app.use('/api/v1/auth', authRoute)
 app.use('/api/v1/user', userRoute)
@@ -61,17 +57,9 @@ app.use('/api/v1/withdraw', withdrawRoute)
 app.use('/api/v1/support', supportRoute)
 
 
-
-// var task = cron.schedule('* * * * * *', () =>  {
-//     console.log('will execute every minute until stopped');
-// 	setTimeout(() => {
-// 		task.stop()
-// 	},5000)
-// });
-
 const nDate = new Date()
-  
-  console.log(nDate);
+
+console.log(nDate);
 
 const PORT = process.env.PORT || 8000;
 
