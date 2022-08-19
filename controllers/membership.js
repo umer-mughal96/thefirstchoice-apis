@@ -309,25 +309,25 @@ const userBuyMembership = async (req, res, next) => {
 					return res.status(201).json({success: true, msg: "Membership Created!", referralChainUsers});
 
 				} else {
-					// currenntPackgaeDetails.userId = id;
-					// currenntPackgaeDetails.isPaid = true;
-					// currenntPackgaeDetails.isActive = true;
-					// const mem = await Membership.create(currenntPackgaeDetails);
-					// existingUser.membershipId = membershipId;
-					// existingUser.isMembershipActive = true;
-					// existingUser.activeMembershipRef = mem._id;
-					// await existingUser.save();
-					// const accountDetailss = await Account.findOne({userId: id});
-					// accountDetailss.totalDeposit -= packageAmount;
-					// await accountDetailss.save();
-					// const receipt = {
-					// 	from: process.env.COMPANY_ACC_ID,
-					// 	to: user._id,
-					// 	receiptType: 'package',
-					// 	userId: user._id,
-					// 	amount: packageAmount
-					// }
-					// await History.create(receipt);
+					currenntPackgaeDetails.userId = id;
+					currenntPackgaeDetails.isPaid = true;
+					currenntPackgaeDetails.isActive = true;
+					const mem = await Membership.create(currenntPackgaeDetails);
+					existingUser.membershipId = membershipId;
+					existingUser.isMembershipActive = true;
+					existingUser.activeMembershipRef = mem._id;
+					await existingUser.save();
+					const accountDetailss = await Account.findOne({userId: id});
+					accountDetailss.totalDeposit -= packageAmount;
+					await accountDetailss.save();
+					const receipt = {
+						from: process.env.COMPANY_ACC_ID,
+						to: user._id,
+						receiptType: 'package',
+						userId: user._id,
+						amount: packageAmount
+					}
+					await History.create(receipt);
 					return res.status(201).json({success: true, msg: 'Invalid User'});
 				}
 
