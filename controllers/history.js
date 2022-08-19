@@ -14,7 +14,8 @@ const getUserAllHistorties = async (req, res, next) => {
 			userId: id,
 			'receiptType': { $in: [
 				'direct',
-				'indirect'
+				'indirect',
+				'roi'
 			]
 		}
 	}

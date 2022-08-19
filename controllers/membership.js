@@ -290,12 +290,16 @@ const userBuyMembership = async (req, res, next) => {
 					currenntPackgaeDetails.isPaid = true;
 					currenntPackgaeDetails.isActive = true;
 					existingUser.membershipId = membershipId;
+					const myReferralUser = await getUser({username : existingUser.referralUsername})
+					myReferralUser.accLimit= '5x';
+					await myReferralUser.save();
 					existingUser.isMembershipActive = true;
 					const accountDetailss = await Account.findOne({userId: id});
 					accountDetailss.totalDeposit -= packageAmount;
 					await accountDetailss.save();
 					const mem = await Membership.create(currenntPackgaeDetails);
 					existingUser.activeMembershipRef = mem._id;
+					existingUser.accLimit = '2x';
 					await existingUser.save();
 					const receipt = {
 						from: process.env.COMPANY_ACC_ID,

@@ -54,7 +54,6 @@ const registerUser = async (req, res, next) => {
 				return res.status(400).json({success: false, msg: "Referral does not exist!"})
 			}
 			if (referralAccount) {
-
 				user = await User.create({...req.body, password: newDcryptPassword, referralId: referralAccount?._id ? referralAccount?._id : null, referralUsername: referralUsername ? referralUsername : null});
 			}
 		} else {
