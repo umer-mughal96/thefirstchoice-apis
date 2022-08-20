@@ -8,7 +8,7 @@ const {uploadImage} = require("../middleware/upload");
 router.patch("/account-details", authenticated, updateuserDetails);
 
 router.get("/all", authenticated, isAdmin, getAllUsers);
-router.post("/profile-image", authenticated , uploadImage.single('profile'), uploadProfileImage);
+router.post("/profile-image", authenticated , uploadProfileImage);
 router.get("/account", authenticated , getUserAccountDetails);
 router.get("/referrals", authenticated , getMyReferrals);
 

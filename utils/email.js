@@ -21,8 +21,8 @@ const sendEmailToUser = (user, value, type) => {
 			service: 'gmail',
 			host: 'smtp.gmail.com',
 			auth: {
-				user: 'umeermt@gmail.com',
-				pass: 'gkgnsdeomolrvcor'
+				user: 'thefirstchoice95@gmail.com',
+				pass: 'orocbmdsrujezyyp'
 			}
 		}));
 		var mailOptions = {

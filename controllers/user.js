@@ -76,8 +76,12 @@ const getAllUsers = async (req, res, next) => {
 const uploadProfileImage = async (req, res, next) => {
 	try {
 		const {id} = req.user;
+		const {profileImage}= req.body;
+		if(!profileImage){
+			return res.status(400).json({success: false, msg: "Invalid Paramas!"});
+		}
 		const obj = {
-			profileImage: `${process.env.SERVER_URL}/${req.file.filename}`
+			profileImage
 		}
 
 		await userServices.updateUser(id, obj);
