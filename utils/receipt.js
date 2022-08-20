@@ -20,8 +20,10 @@ const generateReceipt = async ({from, to, receiptType, amount, userId, level}) =
 			let isReach2x5x = +toAccount?.myEarning + +toAccount?.referralEarning
 			let totalLimit = user?.accLimit == '2x' ? 2 : 5;
 			if (membership?.dailyIncome + isReach2x5x >= membership?.packageAmount * totalLimit) {
-				toAccount.referralEarning += (membership?.packageAmount * totalLimit) - isReach2x5x;
-				let remainingAmount = (membership?.packageAmount * totalLimit) - isReach2x5x;
+				let amountToSent= (membership?.packageAmount * totalLimit) - isReach2x5x;
+				toAccount.referralEarning += amountToSent
+				toAccount.totalBalance += amountToSent;
+				let remainingAmount = amountToSent
 				membership.isActive = false;
 				membership.expired = true;
 				membership.roiStart = false;
@@ -36,11 +38,13 @@ const generateReceipt = async ({from, to, receiptType, amount, userId, level}) =
 				await History.create(receipt);
 			} else {
 				toAccount.referralEarning += amount;
+				toAccount.totalBalance += amountToSent;
 				await toAccount.save()
 				await History.create(receipt);
 			}
 		} else if (user?.role == 'admin') {
 			toAccount.referralEarning += amount;
+			toAccount.totalBalance += amountToSent;
 			await toAccount.save()
 			await History.create(receipt);
 		}

@@ -58,7 +58,7 @@ const userBuyMembership = async (req, res, next) => {
 		const userMemberships = await Membership.find({userId: id});
 		let isAnyMembershipUserHave = false;
 		userMemberships.find(membership => {
-			if (membership.isActive) {
+			if (membership.isActive &&membership.isPaid ) {
 				isAnyMembershipUserHave = true;
 				return membership
 			}
@@ -66,7 +66,8 @@ const userBuyMembership = async (req, res, next) => {
 		});
 		if (userMemberships.length > 0 && isAnyMembershipUserHave) {
 			return res.status(400).json({success: false, msg: "You already have one membership active!"});
-		} else {
+		} 
+		else {
 			const accountDetails = await Account.findOne({userId: id});
 			const existingUser = await getUser({_id: id});
 
@@ -294,9 +295,9 @@ const userBuyMembership = async (req, res, next) => {
 					myReferralUser.accLimit = '5x';
 					await myReferralUser.save();
 					existingUser.isMembershipActive = true;
-					const accountDetailss = await Account.findOne({userId: id});
-					accountDetailss.totalDeposit -= packageAmount;
-					await accountDetailss.save();
+
+					accountDetails.totalDeposit -= packageAmount;
+					await accountDetails.save();
 					const mem = await Membership.create(currenntPackgaeDetails);
 					existingUser.activeMembershipRef = mem._id;
 					existingUser.accLimit = '2x';
@@ -323,9 +324,11 @@ const userBuyMembership = async (req, res, next) => {
 						existingUser.isMembershipActive = true;
 						existingUser.activeMembershipRef = mem._id;
 						await existingUser.save();
-						const accountDetailss = await Account.findOne({userId: id});
-						accountDetailss.totalDeposit -= packageAmount;
-						await accountDetailss.save();
+						const accountDetails = await Account.findOne({userId: id});
+						accountDetails.totalDeposit -= packageAmount;
+						accountDetails.referralEarning= 0 ;
+						accountDetails.myEarning= 0 ;
+						await accountDetails.save();
 						const receipt = {
 							from: process.env.COMPANY_ACC_ID,
 							to: user._id,
