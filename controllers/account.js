@@ -11,7 +11,7 @@ const getMyAccountDetails = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		const account = await Account.findOne({userId: id});
-		const withdraws = await Withdraw.find({userId: id, status: "pending"});
+		const withdraws = await Withdraw.find({userId: id, status: {'$in' : ['pending' , 'approved']}});
 		const pendingWithdraw = calculateValues(withdraws)
 		const membership = await Membership.findOne({userId: id, isActive: true, expired: false});
 		if (membership) {

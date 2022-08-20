@@ -290,8 +290,8 @@ const userBuyMembership = async (req, res, next) => {
 					currenntPackgaeDetails.isPaid = true;
 					currenntPackgaeDetails.isActive = true;
 					existingUser.membershipId = membershipId;
-					const myReferralUser = await getUser({username : existingUser.referralUsername})
-					myReferralUser.accLimit= '5x';
+					const myReferralUser = await getUser({username: existingUser.referralUsername})
+					myReferralUser.accLimit = '5x';
 					await myReferralUser.save();
 					existingUser.isMembershipActive = true;
 					const accountDetailss = await Account.findOne({userId: id});
@@ -314,26 +314,31 @@ const userBuyMembership = async (req, res, next) => {
 
 				} else {
 					// When admin create new package
-					// currenntPackgaeDetails.userId = id;
-					// currenntPackgaeDetails.isPaid = true;
-					// currenntPackgaeDetails.isActive = true;
-					// const mem = await Membership.create(currenntPackgaeDetails);
-					// existingUser.membershipId = membershipId;
-					// existingUser.isMembershipActive = true;
-					// existingUser.activeMembershipRef = mem._id;
-					// await existingUser.save();
-					// const accountDetailss = await Account.findOne({userId: id});
-					// accountDetailss.totalDeposit -= packageAmount;
-					// await accountDetailss.save();
-					// const receipt = {
-					// 	from: process.env.COMPANY_ACC_ID,
-					// 	to: user._id,
-					// 	receiptType: 'package',
-					// 	userId: user._id,
-					// 	amount: packageAmount
-					// }
-					// await History.create(receipt);
-					return res.status(201).json({success: true, msg: 'Invalid User'});
+					if (user?._id == process.env.COMPANY_ACC_ID && user?.role == 'admin') {
+						currenntPackgaeDetails.userId = id;
+						currenntPackgaeDetails.isPaid = true;
+						currenntPackgaeDetails.isActive = true;
+						const mem = await Membership.create(currenntPackgaeDetails);
+						existingUser.membershipId = membershipId;
+						existingUser.isMembershipActive = true;
+						existingUser.activeMembershipRef = mem._id;
+						await existingUser.save();
+						const accountDetailss = await Account.findOne({userId: id});
+						accountDetailss.totalDeposit -= packageAmount;
+						await accountDetailss.save();
+						const receipt = {
+							from: process.env.COMPANY_ACC_ID,
+							to: user._id,
+							receiptType: 'package',
+							userId: user._id,
+							amount: packageAmount
+						}
+						await History.create(receipt);
+						return res.status(201).json({success: true, msg: 'Admin Membership Created!'});
+					} else {
+						return res.status(400).json({success: false, msg: 'Invalid Permmissions!'});
+					}
+
 				}
 
 			} else {
@@ -341,7 +346,7 @@ const userBuyMembership = async (req, res, next) => {
 			}
 		}
 	} catch (err) {
-        console.log("🚀 ~ file: membership.js ~ line 339 ~ userBuyMembership ~ err", err)
+		console.log("🚀 ~ file: membership.js ~ line 339 ~ userBuyMembership ~ err", err)
 		res.status(500).json({success: false, error: err.message});
 	}
 };

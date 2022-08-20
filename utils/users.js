@@ -32,7 +32,6 @@ const findIndex = (socketId) => {
 
 const calculateValues = (array) => {
 	return array.reduce(function (accumulator, curValue) {
-        console.log("🚀 ~ file: users.js ~ line 35 ~ curValue", curValue)
 		return accumulator + curValue.amount
 
 	}, 0)
