@@ -20,7 +20,7 @@ const createWithdraw = async (req, res, next) => {
 		const account = await Account.findOne({userId: id})
 		const withdraw = await Withdraw.create({amount : total ,userId  : id})
 		account.pendingWithdraw += total;
-		account.pendingWithdraw -= amount;
+		account.totalBalance -= amount;
 		await account.save();
 		res.status(201).json({success: true, msg: "Withdraw created!", withdraw});
 	} catch (err) {

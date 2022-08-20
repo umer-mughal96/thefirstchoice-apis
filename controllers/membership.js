@@ -323,6 +323,7 @@ const userBuyMembership = async (req, res, next) => {
 						existingUser.membershipId = membershipId;
 						existingUser.isMembershipActive = true;
 						existingUser.activeMembershipRef = mem._id;
+						existingUser.accLimit = '5x';
 						await existingUser.save();
 						const accountDetails = await Account.findOne({userId: id});
 						accountDetails.totalDeposit -= packageAmount;

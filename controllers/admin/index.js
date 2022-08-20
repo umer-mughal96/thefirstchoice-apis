@@ -206,6 +206,7 @@ const approveWithdraw = async (req, res, next) => {
 		if (status == 'approved' && trxId) {
 
 			const withdraw = await Withdraw.findOneAndUpdate({_id: sn}, {$set: {status, reason: reason ? reason : '- - -', txId: trxId ? trxId : '- - -'}}, {new: true});
+            console.log("🚀 ~ file: index.js ~ line 209 ~ approveWithdraw ~ withdraw", withdraw)
 			const account = await Account.findOne({userId: withdraw.userId})
 			account.pendingWithdraw -= withdraw.amount;
 			account.totalWithdraw += withdraw.amount;
