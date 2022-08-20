@@ -15,7 +15,7 @@ const generateReceipt = async ({from, to, receiptType, amount, userId, level}) =
 		}
 		const toAccount = await Account.findOne({userId: to});
 		const user = await getUser({_id: to});
-		const membership = await Membership.findOne({userId: to, roiStart: true, isActive: true, expired: false})
+		const membership = await Membership.findOne({userId: to,  isActive: true, expired: false})
 		if (user?.role == 'user' && membership) {
 			let isReach2x5x = +toAccount?.myEarning + +toAccount?.referralEarning
 			let totalLimit = user?.accLimit == '2x' ? 2 : 5;
@@ -38,13 +38,13 @@ const generateReceipt = async ({from, to, receiptType, amount, userId, level}) =
 				await History.create(receipt);
 			} else {
 				toAccount.referralEarning += amount;
-				toAccount.totalBalance += amountToSent;
+				toAccount.totalBalance += amount;
 				await toAccount.save()
 				await History.create(receipt);
 			}
 		} else if (user?.role == 'admin') {
 			toAccount.referralEarning += amount;
-			toAccount.totalBalance += amountToSent;
+			toAccount.totalBalance += amount;
 			await toAccount.save()
 			await History.create(receipt);
 		}
