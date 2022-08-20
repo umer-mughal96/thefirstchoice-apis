@@ -65,7 +65,6 @@ const UserSchema = new Schema(
 		},
 		accLimit: {
 			type: String,
-			enum: ['2x', '5x',null],
 		},
 		wallet: {
 			type: String,

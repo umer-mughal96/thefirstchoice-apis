@@ -18,7 +18,7 @@ const generateReceipt = async ({from, to, receiptType, amount, userId, level}) =
 		const membership = await Membership.findOne({userId: to,  isActive: true, expired: false})
 		if (user?.role == 'user' && membership) {
 			let isReach2x5x = +toAccount?.myEarning + +toAccount?.referralEarning
-			let totalLimit = user?.accLimit == '2x' ? 2 : 5;
+			let totalLimit = user?.accLimit == '2x' ? 2 : user?.accLimit == '5x' ? 5 : null;
 			if (membership?.dailyIncome + isReach2x5x >= membership?.packageAmount * totalLimit) {
 				let amountToSent= (membership?.packageAmount * totalLimit) - isReach2x5x;
 				toAccount.referralEarning += amountToSent
