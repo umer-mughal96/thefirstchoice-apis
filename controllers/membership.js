@@ -67,10 +67,6 @@ const userBuyMembership = async (req, res, next) => {
 			}
 
 		});
-		if (userMemberships.length > 0 && isAnyMembershipUserHave) {
-			return res.status(400).json({success: false, msg: "You already have one membership active!"});
-		}
-
 		const accountDetails = await Account.findOne({userId: id});
 		const existingUser = await getUser({_id: id});
 
@@ -291,7 +287,8 @@ const userBuyMembership = async (req, res, next) => {
 
 				}
 				if (isAnyMembershipUserHave) {
-					const currentMembership = await Membership.findOne({userId: id, isActive: true, isPaid: true});
+					let currentMembership = await Membership.findOne({'userId': id, isActive: true, isPaid: true});
+					console.log(currentMembership);
 					currentMembership.isActive = false;
 					currentMembership.expired = true;
 					currentMembership.roiStart = false;

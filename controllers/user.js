@@ -111,6 +111,9 @@ const getMyReferrals = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		const user = await User.findOne({_id: id});
+		if(!user){
+			return res.status(400).json({success: false, msg: "User Required"});
+		}
 		let direct = [];
 		let lv1 = [];
 		let lv2 = [];

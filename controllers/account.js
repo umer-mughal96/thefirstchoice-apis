@@ -30,4 +30,5 @@ const getMyAccountDetails = async (req, res, next) => {
 
 module.exports = {
 	getMyAccountDetails,
+
 };
