@@ -39,6 +39,8 @@ const generateReceipt = async ({from, to, receiptType, amount, userId, level}) =
 			} else {
 				toAccount.referralEarning += amount;
 				toAccount.totalBalance += amount;
+				user.accLimit = null;
+				user.save();
 				await toAccount.save()
 				await History.create(receipt);
 			}

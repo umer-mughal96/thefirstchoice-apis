@@ -56,9 +56,11 @@ const userBuyMembership = async (req, res, next) => {
 		currenntPackgaeDetails.expiry = addDays(new Date(), 365);
 
 		const userMemberships = await Membership.find({userId: id});
+		// console.log(userMemberships);
+		// return;
 		let isAnyMembershipUserHave = false;
 		userMemberships.find(membership => {
-			if (membership.isActive &&membership.isPaid ) {
+			if (membership.isActive && membership.isPaid) {
 				isAnyMembershipUserHave = true;
 				return membership
 			}
@@ -66,7 +68,7 @@ const userBuyMembership = async (req, res, next) => {
 		});
 		if (userMemberships.length > 0 && isAnyMembershipUserHave) {
 			return res.status(400).json({success: false, msg: "You already have one membership active!"});
-		} 
+		}
 		else {
 			const accountDetails = await Account.findOne({userId: id});
 			const existingUser = await getUser({_id: id});
@@ -295,12 +297,18 @@ const userBuyMembership = async (req, res, next) => {
 					myReferralUser.accLimit = '5x';
 					await myReferralUser.save();
 					existingUser.isMembershipActive = true;
-
 					accountDetails.totalDeposit -= packageAmount;
+					accountDetails.referralEarning = 0;
+					accountDetails.myEarning = 0;
 					await accountDetails.save();
 					const mem = await Membership.create(currenntPackgaeDetails);
 					existingUser.activeMembershipRef = mem._id;
-					existingUser.accLimit = '2x';
+					if (getMyDirectReferralUser?.membershipId >= 1) {
+						existingUser.accLimit = '5x';
+					} else {
+						existingUser.accLimit = '2x';
+					}
+
 					await existingUser.save();
 					const receipt = {
 						from: process.env.COMPANY_ACC_ID,
@@ -309,7 +317,6 @@ const userBuyMembership = async (req, res, next) => {
 						userId: user._id,
 						amount: packageAmount
 					}
-
 					await History.create(receipt);
 					return res.status(201).json({success: true, msg: "Membership Created!", referralChainUsers});
 
@@ -327,8 +334,8 @@ const userBuyMembership = async (req, res, next) => {
 						await existingUser.save();
 						const accountDetails = await Account.findOne({userId: id});
 						accountDetails.totalDeposit -= packageAmount;
-						accountDetails.referralEarning= 0 ;
-						accountDetails.myEarning= 0 ;
+						accountDetails.referralEarning = 0;
+						accountDetails.myEarning = 0;
 						await accountDetails.save();
 						const receipt = {
 							from: process.env.COMPANY_ACC_ID,
