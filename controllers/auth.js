@@ -71,7 +71,7 @@ const registerUser = async (req, res, next) => {
 
 		}
 		const token = await generateToken(payload)
-		await sendEmailToUser(user, `${process.env.REACT_APP_DOMAIN}/activate?token=${token}`, 'verification');
+		await sendEmailToUser(user, `${process.env.USER_REACT_APP_DOMAIN}/auth/activate?token=${token}`, 'verification');
 		res.status(201).json({success: true, msg: "Successfully Registered!"});
 
 
