@@ -37,6 +37,10 @@ const MembershipSchema = new Schema(
 			type: Number,
 			required: true
 		},
+		network : {
+			type : Boolean,
+			default : false
+		},
 		roiStart : {
 			type : Boolean,
 			default : false
