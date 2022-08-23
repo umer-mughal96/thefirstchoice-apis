@@ -111,7 +111,6 @@ const getMyReferrals = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		const user = await User.findOne({_id: id});
-		console.log("user ============================>" , user?.username)
 		if(!user){
 			return res.status(400).json({success: false, msg: "User Required"});
 		}
@@ -127,7 +126,6 @@ const getMyReferrals = async (req, res, next) => {
 		let lv9 = [];
 
 		const allDirectReferrals = await userServices.getMuitipleUsers({referralUsername: user.username});
-		console.log("referrals======> length" , allDirectReferrals.length);
 		if (allDirectReferrals.length > 0) {
 			direct = [...direct, ...allDirectReferrals]
 			for (let i = 0; i < direct.length; i++) {
