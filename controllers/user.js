@@ -126,6 +126,7 @@ const getMyReferrals = async (req, res, next) => {
 		let lv9 = [];
 
 		const allDirectReferrals = await userServices.getMuitipleUsers({referralUsername: user.username});
+		console.log(allDirectReferrals);
 		if (allDirectReferrals.length > 0) {
 			direct = [...direct, ...allDirectReferrals]
 			for (let i = 0; i < direct.length; i++) {
