@@ -5,6 +5,11 @@ const getUser = (obj) => {
 	return User.findOne(obj);
 };
 
+const searchUsersByName = (title) => {
+    let s = `.*${title}.*`
+    return User.aggregate([{ "$match": { "username": { $regex: s.toString(), $options: 'i' } } }])
+};
+
 const getMuitipleUsers = (object) => User.find(object).select('username fullName createdAt phoneNumber').populate('activeMembershipRef')
 
 const getAllConditionalUsers = (condition) => {
@@ -37,5 +42,6 @@ module.exports = {
 	deleteUser,
 	getPackagesDetail,
 	getCompanyAccount,
-	getMuitipleUsers
+	getMuitipleUsers,
+	searchUsersByName
 };

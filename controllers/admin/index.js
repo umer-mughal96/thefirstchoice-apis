@@ -49,7 +49,8 @@ const unBlockUser = async (req, res, next) => {
 
 const userEmailActivationBypass = async (req, res, next) => {
 	try {
-		const {userId} = req.body;
+		const {userId , activated} = req.body;
+		console.log(userId);
 		if (!userId) {
 			return res.status(400).json({success: false, msg: "User Id required"});
 		}
@@ -57,7 +58,7 @@ const userEmailActivationBypass = async (req, res, next) => {
 		if (!user) {
 			return res.status(400).json({success: false, msg: "Invalid User"});
 		}
-		user.activated = true;
+		user.activated = activated;
 		await user.save();
 		return res.status(200).json({success: true, users});
 	} catch (err) {
@@ -242,7 +243,16 @@ const getUserAllDetail = async (req, res, next) => {
 };
 
 
-
+const getUsersByUsername = async (req, res, next) => {
+	try {
+		const {username} = req.body;
+		const users = await userServices.searchUsersByName(username);
+		res.status(200).json({success: true, users});
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
 
 
 module.exports = {
@@ -255,5 +265,6 @@ module.exports = {
 	changeUserPasswordManually,
 	replyTicket,
 	getUserAllDetail,
-	approveWithdraw
+	approveWithdraw,
+	getUsersByUsername
 };
