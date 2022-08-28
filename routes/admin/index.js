@@ -18,7 +18,7 @@ router.get("/", authenticated ,  isAdmin, getAllUsersFunds);
 
 router.post("/approve-fund", authenticated ,  isAdmin, updateStatusOfFund);
 router.post("/add/fund-manually", authenticated ,  isAdmin, addFundsToUserAccountManually);
-router.post("/update/password", authenticated ,  isAdmin, addFundsToUserAccountManually);
+// router.post("/update/password", authenticated ,  isAdmin, addFundsToUserAccountManually);
 router.post("/ticket/reply", authenticated ,  isAdmin, replyTicket);
 router.get("/user/detail", authenticated ,  isAdmin, getUserAllDetail);
 router.patch("/withdraw-status", authenticated ,  isAdmin, approveWithdraw);

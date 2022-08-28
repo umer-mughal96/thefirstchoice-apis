@@ -19,7 +19,10 @@ const FundSchema = new Schema(
 			type: Number,
 			required: true
 		},
+		reason : {
+			type :String,
 
+		},
 		transactionId: {
 			type: String,
 			required: true

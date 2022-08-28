@@ -68,7 +68,7 @@ const userEmailActivationBypass = async (req, res, next) => {
 
 const updateStatusOfFund = async (req, res, next) => {
 	try {
-		const {id, status} = req.body;
+		const {id, status,reason} = req.body;
 		if (!id || !status) {
 			return res.status(400).json({success: false, msg: "Params Required!"});
 		}
@@ -87,8 +87,8 @@ const updateStatusOfFund = async (req, res, next) => {
 			await History.create(receipt);
 			await account.save();
 			res.status(200).json({success: true, msg: "Status updated!"});
-		}else if(status == 'pending' || 'cancelled'){
-			await Fund.findOneAndUpdate({_id: id}, {$set: {status}}, {new: true});
+		}else if(status == 'cancelled'){
+			await Fund.findOneAndUpdate({_id: id}, {$set: {status , reason}}, {new: true});
 			res.status(200).json({success: true, msg: "Status updated!"});
 		}
 	} catch (err) {
@@ -96,6 +96,7 @@ const updateStatusOfFund = async (req, res, next) => {
 		res.status(500).json({success: false, error: err.message});
 	}
 };
+
 
 const addFundsToUserAccountManually = async (req, res, next) => {
 	try {
