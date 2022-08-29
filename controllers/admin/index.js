@@ -101,12 +101,13 @@ const updateStatusOfFund = async (req, res, next) => {
 const addFundsToUserAccountManually = async (req, res, next) => {
 	try {
 		const {userId, fundAmount} = req.body;
-
-		if (!userId || fundAmount) {
+		console.log(userId)
+		if (!userId || !fundAmount) {
 			return res.status(400).json({success: false, msg: "required params missing!"})
 		}
 		const {id} = req.user;
-		const acc = await Account.fndOne({_id: userId});
+		const acc = await Account.findOne({userId: userId});
+		console.log(acc)
 		const receipt = {
 			from: id,
 			to: userId,
