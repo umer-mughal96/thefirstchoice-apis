@@ -174,7 +174,7 @@ const getAllWithdrawl = async (req, res, next) => {
 			limit: +limit, skip: +skip
 		}
 
-		const allWithdraws = await Withdraw.find(query, {}, limitSkip).populate('userId','username').sort({$natural:-1})
+		const allWithdraws = await Withdraw.find(query, {}, limitSkip).populate('userId', 'username').sort({$natural: -1})
 		const allWithdrawsLength = await Withdraw.find(query)
 		let pageLimit;
 		let pageNumber;
@@ -211,7 +211,7 @@ const getAllSupportTickets = async (req, res, next) => {
 			limit: +limit, skip: +skip
 		}
 
-		const allSupports = await Support.find(query, {}, limitSkip).populate('userId','username').sort({$natural:-1})
+		const allSupports = await Support.find(query, {}, limitSkip).populate('userId', 'username').sort({$natural: -1})
 		const allSupportsLength = await Support.find(query)
 		let pageLimit;
 		let pageNumber;
@@ -256,14 +256,30 @@ const changeUserPasswordManually = async (req, res, next) => {
 };
 
 
+const updateNetworker = async (req, res, next) => {
+	try {
+		const {networker, id, roiStart} = req.body;
+		if (networker == undefined) {
+			return res.status(400).json({success: false, msg: 'Invalid Data!'});
+		}
+
+		await Membership.findOneAndUpdate({userId: id, expired: false}, {$set: {networker, roiStart}}, {new: true});
+		res.status(200).json({success: true, msg: 'Networker added!'});
+	} catch (err) {
+		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+
 const replyTicket = async (req, res, next) => {
 	try {
 		const {ticketNumber, text} = req.body;
 		if (!ticketNumber && !text) {
 			return res.status(400).json({success: false, msg: 'Information Required!'});
 		}
-		await Reply.create(req.body);
-		res.status(201).json({success: true, msg: 'Replied Success!'});
+		const reply = await Reply.create(req.body);
+		res.status(201).json({success: true, msg: 'Replied Success!',reply});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
 		res.status(500).json({success: false, error: err.message});
@@ -384,5 +400,6 @@ module.exports = {
 	getAllWithdrawl,
 	getAllSupportTickets,
 	getTicketById,
-	getAllRepliesOfTicket
+	getAllRepliesOfTicket,
+	updateNetworker
 };

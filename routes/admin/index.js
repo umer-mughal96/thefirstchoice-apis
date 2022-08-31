@@ -2,7 +2,7 @@ const express = require("express");
 const {authenticated} = require("../../middleware/auth");
 const {isAdmin} = require("../../middleware/roles");
 const router = express.Router();
-const {blockUser, unBlockUser,getUsersByUsername, userEmailActivationBypass, updateStatusOfFund,getAllUsersFunds, addFundsToUserAccountManually, replyTicket, getUserAllDetail, approveWithdraw, getAllWithdrawl, getAllSupportTickets, getWithdrawById, getTicketById, getAllRepliesOfTicket}= require('../../controllers/admin');
+const {blockUser, unBlockUser,getUsersByUsername, userEmailActivationBypass, updateStatusOfFund,getAllUsersFunds, addFundsToUserAccountManually, replyTicket, getUserAllDetail, approveWithdraw, getAllWithdrawl, getAllSupportTickets, getWithdrawById, getTicketById, getAllRepliesOfTicket, updateNetworker}= require('../../controllers/admin');
 
 
 
@@ -21,10 +21,10 @@ router.get("/ticket", authenticated ,  isAdmin, getTicketById);
 router.get("/", authenticated ,  isAdmin, getAllUsersFunds);
 
 router.post("/approve-fund", authenticated ,  isAdmin, updateStatusOfFund);
+router.patch("/update-networker", authenticated ,  isAdmin, updateNetworker);
 router.post("/add/fund-manually", authenticated ,  isAdmin, addFundsToUserAccountManually);
-// router.post("/update/password", authenticated ,  isAdmin, addFundsToUserAccountManually);
-router.post("/ticket/reply", authenticated ,  isAdmin, replyTicket);
-router.get("/replies", authenticated ,  isAdmin, getAllRepliesOfTicket);
+router.post("/ticket/reply", authenticated , replyTicket);
+router.get("/replies", authenticated , getAllRepliesOfTicket);
 router.get("/user/detail", authenticated ,  isAdmin, getUserAllDetail);
 router.patch("/withdraw-status", authenticated ,  isAdmin, approveWithdraw);
 
