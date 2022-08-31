@@ -174,7 +174,7 @@ const getAllWithdrawl = async (req, res, next) => {
 			limit: +limit, skip: +skip
 		}
 
-		const allWithdraws = await Withdraw.find(query, {}, limitSkip).sort({$natural:-1})
+		const allWithdraws = await Withdraw.find(query, {}, limitSkip).populate('userId','username').sort({$natural:-1})
 		const allWithdrawsLength = await Withdraw.find(query)
 		let pageLimit;
 		let pageNumber;
@@ -211,7 +211,7 @@ const getAllSupportTickets = async (req, res, next) => {
 			limit: +limit, skip: +skip
 		}
 
-		const allSupports = await Support.find(query, {}, limitSkip).sort({$natural:-1})
+		const allSupports = await Support.find(query, {}, limitSkip).populate('userId','username').sort({$natural:-1})
 		const allSupportsLength = await Support.find(query)
 		let pageLimit;
 		let pageNumber;
