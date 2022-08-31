@@ -30,7 +30,7 @@ const getAllTickets = async (req, res, next) => {
 		query = {
 			userId: id
 		}
-		const allTickets = await Support.find(query,{},limitSkip)
+		const allTickets = await Support.find(query,{},limitSkip).sort({$natural:-1})
 		const allTicketsLength = await Support.find(query);
 		let pageLimit;
 		let pageNumber;

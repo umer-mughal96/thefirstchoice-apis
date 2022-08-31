@@ -18,7 +18,7 @@ const getAllConditionalUsers = (condition) => {
 
 const getAllUsers = (query, pagination) => {
 	query.role = 'user'
-	return User.find(query, {}, pagination).select("-password");
+	return User.find(query, {}, pagination).select("-password").sort({$natural:-1});
 };
 
 const updateUser = (id, obj) => {

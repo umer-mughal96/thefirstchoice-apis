@@ -43,7 +43,7 @@ const getAllWithdraws = async (req, res, next) => {
 		query = {
 			userId: id
 		}
-		const allWithdraws = await Withdraw.find(query, {}, limitSkip)
+		const allWithdraws = await Withdraw.find(query, {}, limitSkip).sort({$natural:-1})
 		const allWithdrawsLength = await Withdraw.find(query);
 		let pageLimit;
 		let pageNumber;

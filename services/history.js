@@ -5,7 +5,7 @@ const createReceipt = async (receiptObject) => {
 }
 
 const allUserHistories = (query,pagination) => {
-	return History.find(query , {} , pagination);
+	return History.find(query , {} , pagination).sort({$natural:-1});
   }
   
 

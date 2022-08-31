@@ -28,7 +28,7 @@ const SupportSchema = new Schema(
 		},
 		status: {
 			type: String,
-			enum: ['pending', 'approved', 'cancelled'],
+			enum: ['pending', 'processing', 'resolved'],
 			default: 'pending'
 		},
 	},
