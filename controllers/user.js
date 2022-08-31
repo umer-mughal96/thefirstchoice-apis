@@ -4,6 +4,7 @@ const userServices = require('../services/user');
 const Account = require("../models/Account");
 const User = require("../models/User");
 const {calculateValues} = require("../utils/users");
+const Anouncement = require("../models/Anouncement");
 
 const updateuserDetails = async (req, res, next) => {
 	try {
@@ -73,11 +74,35 @@ const getAllUsers = async (req, res, next) => {
 	}
 };
 
+
+const getMessage = async (req, res, next) => {
+	try {
+		const anouncement = await Anouncement.find();
+		res.status(200).json({success: true, anouncement});
+	} catch (err) {
+		console.log(err)
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
+const updateMessage = async (req, res, next) => {
+	try {
+		const {message} = req.body;
+		const anouncement = await Anouncement.find();
+		anouncement[0].message = message;
+		await anouncement.save();
+		res.status(200).json({success: true, anouncement});
+	} catch (err) {
+		console.log(err)
+		res.status(500).json({success: false, error: err.message});
+	}
+};
+
 const uploadProfileImage = async (req, res, next) => {
 	try {
 		const {id} = req.user;
-		const {profileImage}= req.body;
-		if(!profileImage){
+		const {profileImage} = req.body;
+		if (!profileImage) {
 			return res.status(400).json({success: false, msg: "Invalid Paramas!"});
 		}
 		const obj = {
@@ -96,8 +121,8 @@ const getUserAccountDetails = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		const account = await Account.findOne({userId: id})
-		const funds = await Fund.find({userId : id , status : 'pending'})
-		const pendigWithDraw  = calculateValues(funds);
+		const funds = await Fund.find({userId: id, status: 'pending'})
+		const pendigWithDraw = calculateValues(funds);
 		account.pendigWithDraw = pendigWithDraw;
 		res.status(200).json({success: true, account});
 	} catch (err) {
@@ -111,7 +136,7 @@ const getMyReferrals = async (req, res, next) => {
 	try {
 		const {id} = req.user;
 		const user = await User.findOne({_id: id});
-		if(!user){
+		if (!user) {
 			return res.status(400).json({success: false, msg: "User Required"});
 		}
 		let direct = [];
@@ -180,7 +205,7 @@ const getMyReferrals = async (req, res, next) => {
 		let directReferrals = direct.length
 		let indirectReferrals = lv1.length + lv2.length + lv3.length + lv4.length + lv5.length + lv6.length + lv7.length + lv8.length + lv9.length
 
-		res.status(200).json({success: true, referrals, directReferrals,indirectReferrals});
+		res.status(200).json({success: true, referrals, directReferrals, indirectReferrals});
 	} catch (err) {
 		console.log(err)
 		res.status(500).json({success: false, error: err.message});
@@ -192,5 +217,7 @@ module.exports = {
 	getAllUsers,
 	uploadProfileImage,
 	getUserAccountDetails,
-	getMyReferrals
+	getMyReferrals,
+	getMessage,
+	updateMessage
 };

@@ -2,6 +2,7 @@ const {UserRefreshClient} = require('google-auth-library');
 const {Mongoose} = require('mongoose');
 
 const mongoose = require('mongoose');
+const Anouncement = require('../models/Anouncement');
 const Membership = require('../models/Membership');
 const User = require('../models/User');
 const {updateUser} = require('../services/user');
@@ -45,7 +46,11 @@ const connectDB = async () => {
 		// 		console.log("=======================> User Not Found" ,users[i] )
 		// 	}
 		// }
+		const anouncment = await Anouncement.find();
+		if(anouncment.length < 1){
 
+			await Anouncement.create({message: '', alert: 'info'})
+		}
 
 
 	} catch (err) {

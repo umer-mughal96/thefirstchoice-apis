@@ -78,8 +78,6 @@ io.on("connection", (socket) => {
 
 		let id = data._id;
 		let socketId = socket.id
-
-
 		let userSocketIdExist = socketActions.findUserBySocketId(socketId);
 		let userIdExist = socketActions.findUserById(id);
 		if (!userSocketIdExist && !userIdExist) {
