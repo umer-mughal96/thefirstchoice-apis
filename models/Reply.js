@@ -3,6 +3,11 @@ const Schema = mongoose.Schema;
 
 const ReplySchema = new Schema(
 	{
+		userId: {
+			type: mongoose.Schema.Types.ObjectId,
+			required: true,
+			ref: "User",
+		},
 		ticketNumber: {
 			type: String,
 			required: true

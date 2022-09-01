@@ -2,7 +2,7 @@ const express = require("express");
 const {authenticated} = require("../../middleware/auth");
 const {isAdmin} = require("../../middleware/roles");
 const router = express.Router();
-const {blockUser, unBlockUser,getUsersByUsername, userEmailActivationBypass, updateStatusOfFund,getAllUsersFunds, addFundsToUserAccountManually, replyTicket, getUserAllDetail, approveWithdraw, getAllWithdrawl, getAllSupportTickets, getWithdrawById, getTicketById, getAllRepliesOfTicket, updateNetworker}= require('../../controllers/admin');
+const {blockUser, unBlockUser,getUsersByUsername, userEmailActivationBypass, updateStatusOfFund,getAllUsersFunds, addFundsToUserAccountManually, replyTicket, getUserAllDetail, approveWithdraw, getAllWithdrawl, getAllSupportTickets, getWithdrawById, getTicketById, getAllRepliesOfTicket, updateNetworker, getFundById}= require('../../controllers/admin');
 
 
 
@@ -18,6 +18,7 @@ router.get("/all-withdraws", authenticated ,  isAdmin, getAllWithdrawl);
 router.get("/all-tickets", authenticated ,  isAdmin, getAllSupportTickets);
 router.get("/withdraw", authenticated ,  isAdmin, getWithdrawById);
 router.get("/ticket", authenticated ,  isAdmin, getTicketById);
+router.get("/fund", authenticated ,  isAdmin, getFundById);
 router.get("/", authenticated ,  isAdmin, getAllUsersFunds);
 
 router.post("/approve-fund", authenticated ,  isAdmin, updateStatusOfFund);
