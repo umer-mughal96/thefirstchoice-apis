@@ -295,7 +295,7 @@ const getAllRepliesOfTicket = async (req, res, next) => {
 			return res.status(400).json({success: false, msg: 'Information Required!'});
 		}
 		const replies = await Reply.find({ticketNumber}).populate('userId', 'username');
-		res.status(201).json({success: true, replies});
+		res.status(200).json({success: true, replies});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
 		res.status(500).json({success: false, error: err.message});
