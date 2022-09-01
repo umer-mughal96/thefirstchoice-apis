@@ -48,8 +48,7 @@ const connectDB = async () => {
 		// }
 		const anouncment = await Anouncement.find();
 		if(anouncment.length < 1){
-
-			await Anouncement.create({message: '', alert: 'info'})
+			await Anouncement.create({message: 'Something', alert: 'info'})
 		}
 
 
