@@ -308,7 +308,7 @@ const approveWithdraw = async (req, res, next) => {
 			return res.status(400).json({success: false, msg: 'Information Required!'});
 		}
 		if (status == 'cancelled' && reason) {
-			await Withdraw.findOneAndUpdate({_id: sn}, {$set: {status, reason: reason ? reason : '- - -'}}, {new: true});
+			await Withdraw.findOneAndUpdate({serialNumber: sn}, {$set: {status, reason: reason ? reason : '- - -'}}, {new: true});
 			return res.status(200).json({success: false, msg: 'Withdraw cancelled!'});
 		}
 		if (status == 'approved' && trxId) {
