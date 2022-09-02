@@ -51,18 +51,18 @@ const unBlockUser = async (req, res, next) => {
 const userEmailActivationBypass = async (req, res, next) => {
 	try {
 		const {userId, activated} = req.body;
-		console.log(userId);
 		if (!userId) {
 			return res.status(400).json({success: false, msg: "User Id required"});
 		}
-		const user = userServices.getUser({_id: userId});
+		const user = await userServices.getUser({_id: userId});
 		if (!user) {
 			return res.status(400).json({success: false, msg: "Invalid User"});
 		}
 		user.activated = activated;
 		await user.save();
-		return res.status(200).json({success: true, users});
+		return res.status(200).json({success: true});
 	} catch (err) {
+		console.log(err);
 		res.status(500).json({success: false, error: err.message});
 	}
 };
@@ -87,7 +87,7 @@ const updateStatusOfFund = async (req, res, next) => {
 			}
 			await History.create(receipt);
 			await account.save();
-			res.status(200).json({success: true, msg: "Status updated!"});
+			return res.status(200).json({success: true, msg: "Status updated!"});
 		} else if (status == 'cancelled') {
 			await Fund.findOneAndUpdate({_id: id}, {$set: {status, reason}}, {new: true});
 			res.status(200).json({success: true, msg: "Status updated!"});
@@ -365,7 +365,7 @@ const getUsersByUsername = async (req, res, next) => {
 const getWithdrawById = async (req, res, next) => {
 	try {
 		const {id} = req.query;
-		const withdraw = await Withdraw.findOne({_id: id});
+		const withdraw = await Withdraw.findOne({_id: id}).populate('userId','username');;
 		res.status(200).json({success: true, withdraw});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
@@ -389,7 +389,7 @@ const getTicketById = async (req, res, next) => {
 const getFundById = async (req, res, next) => {
 	try {
 		const {id} = req.query;
-		const fund = await Fund.findOne({_id: id});
+		const fund = await Fund.findOne({_id: id}).populate('userId','username');
 		res.status(200).json({success: true, fund});
 	} catch (err) {
 		console.log("🚀 ~ file: user.js ~ line 145 ~ stripePayment ~ err", err);
