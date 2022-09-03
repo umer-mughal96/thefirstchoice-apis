@@ -89,8 +89,9 @@ const updateMessage = async (req, res, next) => {
 	try {
 		const {message} = req.body;
 		const anouncement = await Anouncement.find();
+		console.log(anouncement)
 		anouncement[0].message = message;
-		await anouncement.save();
+		await anouncement[0].save();
 		res.status(200).json({success: true, anouncement});
 	} catch (err) {
 		console.log(err)
