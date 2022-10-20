@@ -27,12 +27,12 @@ const UserSchema = new Schema(
 		},
 		referralUsername: {
 			type: String,
-			// required : true
+			required : true
 		},
 		referralId: {
 			type: mongoose.Schema.Types.ObjectId,
 			ref: "User",
-			// required : true
+			required : true
 		},
 		password: {
 			type: String,
